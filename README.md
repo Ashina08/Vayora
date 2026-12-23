@@ -1,2 +1,2 @@
-# Vayora
+# VAYORA
 Beyond Curiosity
