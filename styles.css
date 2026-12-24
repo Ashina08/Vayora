@@ -71,3 +71,42 @@ body.light{--bg:#eef1fa;--text:#171d33;--line:rgba(38,52,91,.15);color:var(--tex
  .memory-card{font-size:20px;border-radius:8px}
  .game-options button{min-height:44px}
 }
+
+/* Cinematic photographic backdrop and final depth pass */
+.welcome:before{
+ background:
+  linear-gradient(90deg,rgba(5,8,20,.96) 0%,rgba(6,9,23,.88) 28%,rgba(7,9,23,.36) 64%,rgba(5,8,20,.66) 100%),
+  linear-gradient(0deg,#060817 0%,transparent 42%,rgba(4,6,17,.32) 100%),
+  url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2400&q=90") center 48%/cover;
+ opacity:.72;
+}
+.welcome:after{
+ background:
+  radial-gradient(ellipse at 68% 45%,transparent 0%,rgba(7,9,22,.1) 42%,#070916dc 100%),
+  radial-gradient(circle at 50% 50%,transparent 45%,#05071375 100%);
+}
+.hero-art:after{
+ content:"";position:absolute;inset:8% 3%;pointer-events:none;z-index:0;
+ background:radial-gradient(ellipse at 50% 50%,rgba(157,119,255,.12),transparent 58%);
+ filter:blur(20px);
+}
+.hero-orb{mix-blend-mode:screen}
+.home-hero:before{
+ background:
+  linear-gradient(90deg,#090f23f7 0%,#0b1129db 44%,#11163555 75%,#0b102033),
+  url("https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1800&q=85") center/cover;
+ opacity:.74;
+}
+.visual-frame{background:#111a34}
+.visual-frame img{filter:saturate(.86) contrast(1.04)}
+.feature-card:focus-visible,.discover-tile:focus-visible,.game-choice:focus-visible{outline-offset:4px}
+.article-image img,.editorial-image img,.discover-tile img{background:linear-gradient(135deg,#20274b,#0c1429)}
+@media(max-width:650px){
+ .welcome:before{background:
+  linear-gradient(180deg,#070916e8 0%,#070916a8 42%,#070916ed 100%),
+  url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=85") center/cover}
+ .hero-art:after{inset:0}
+ .home-hero:before{background:
+  linear-gradient(90deg,#090f23f4 0%,#0b1129bd 54%,#11163555 100%),
+  url("https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1000&q=80") center/cover}
+}
