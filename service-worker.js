@@ -1,4 +1,4 @@
-const CACHE_NAME = "vayora-shell-v1";
+const CACHE_NAME = "vayora-shell-v2";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -7,6 +7,7 @@ const CORE_FILES = [
   "./favicon.svg",
   "./manifest.webmanifest",
   "./assets/vayora-mark.svg",
+  "./assets/vayora-planet.svg",
   "./privacy.html",
   "./terms.html",
   "./offline.html"
