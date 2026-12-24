@@ -242,3 +242,7 @@ body.light{--bg:#eef1fa;--text:#171d33;--line:rgba(38,52,91,.15);color:var(--tex
 @media(max-width:650px){
  #page-home>.home-bottom-grid{margin-top:52px}
 }
+
+@media(max-width:650px){
+ #page-home>.home-bottom-grid{margin-top:84px}
+}
