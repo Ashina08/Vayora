@@ -146,3 +146,7 @@ $("#audioTranscribe").onclick=async()=>{
  catch(e){$("#transcriptResult").textContent="Döküm alınamadı: "+(e.message||"Bilinmeyen hata")}
  finally{b.disabled=false}
 };
+$("#shareResult").onclick=async()=>{if(!state.result)return;let url=state.result.src;if(state.result.path&&window.puter?.fs?.getReadURL){try{url=await puter.fs.getReadURL(state.result.path,"30d")}catch(e){console.warn("Share URL unavailable",e)}}try{if(navigator.share){await navigator.share({title:"VAYORA ile oluşturduğum içerik",text:state.result.prompt,url});}else{await navigator.clipboard.writeText(url);toast("Paylaşım bağlantısı kopyalandı.")}}catch(e){if(e.name!=="AbortError")toast("Paylaşım bu tarayıcıda kullanılamıyor.")}};
+let deferredInstallPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;$("#installApp").disabled=false;$("#installApp").textContent="Yükle"});
+$("#installApp").onclick=async()=>{if(!deferredInstallPrompt){toast("Bu tarayıcı şu anda yükleme seçeneği sunmuyor.");return}deferredInstallPrompt.prompt();const result=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;$("#installApp").disabled=true;$("#installApp").textContent=result.outcome==="accepted"?"Eklendi":"Daha sonra"};
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("Offline support unavailable",e));
