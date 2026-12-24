@@ -53,7 +53,81 @@ $("#creativePrompt").oninput=e=>$("#promptCount").textContent=e.target.value.len
 $("#enhancePrompt").onclick=async()=>{const prompt=$("#creativePrompt").value.trim();if(!prompt)return toast("Önce fikrini birkaç kelimeyle yaz.");if(!await ensureAIConsent("Prompt geliştirme"))return;if(!window.puter?.ai)return toast("Yapay zekâ servisi şu anda yüklenemedi.");const b=$("#enhancePrompt");b.disabled=true;b.textContent="Fikir geliştiriliyor…";try{const r=await puter.ai.chat("Aşağıdaki görsel/video üretim fikrini Türkçe olarak daha ayrıntılı, net ve görsel açıdan zengin bir prompt haline getir. Yeni konu uydurma. Yalnızca geliştirilmiş promptu döndür.\n\n"+prompt,{model:"gpt-6-luna",max_tokens:350});$("#creativePrompt").value=(r.message?.content||r).toString().trim();$("#promptCount").textContent=$("#creativePrompt").value.length+" / 1200";toast("Fikrin geliştirildi.")}catch(e){toast(e?.message||"Prompt geliştirilemedi.")}finally{b.disabled=false;b.textContent="✧ Fikrimi geliştir"}};
 $("#referenceFile").onchange=e=>{state.upload=e.target.files?.[0]||null;$("#uploadPreview").classList.toggle("hidden",!state.upload);$("#uploadPreview").innerHTML=state.upload?'<img alt="Yüklenen referans görsel" src="'+URL.createObjectURL(state.upload)+'">':""};
 const ratioMap={landscape:{w:16,h:9},square:{w:1,h:1},portrait:{w:9,h:16}};
-$("#generateButton").onclick=async()=>{const prompt=$("#creativePrompt").value.trim();if(!prompt)return toast("Önce ne üretmek istediğini yaz.");if(!window.puter?.ai)return toast("Yapay zekâ servisi yüklenemedi. Sayfayı yenileyip tekrar dene.");const type=state.studio;if(state.upload&&state.upload.size>10*1024*1024)return toast("Görsel dosyası 10 MB sınırını aşmamalı.");try{await ensureProviderSession()}catch(e){return toast(e.message)}const confirmText=type==="image"?"Görsel üretimi seçilen modele göre yapay zekâ kredisi kullanabilir. Devam etmek istiyor musun?":"Video üretimi daha fazla kredi kullanabilir ve birkaç dakika sürebilir. Devam etmeden önce model maliyetini kontrol et. Devam edilsin mi?";if(!window.confirm(confirmText))return;const button=$("#generateButton");button.disabled=true;$("#resultState").className="result-state working";$("#resultState").innerHTML="<i></i> ÜRETİLİYOR";$("#studioStatus").textContent=type==="image"?"Görsel hazırlanıyor… Bu işlem biraz sürebilir.":"Video hazırlanıyor… Bu işlem birkaç dakika sürebilir.";$("#resultCanvas").innerHTML='<div class="generation-loader"><div class="loader-orbit"><img src="./assets/vayora-mark.svg" alt=""></div><b>Fikrin şekilleniyor.</b><small>Yapay zekâ üretim yapıyor. Sayfayı kapatma.</small></div>';$("#resultActions").classList.add("hidden");try{let media;if(type==="image"){const path="vayora/creations/"+Date.now()+".png";const options={model:$("#imageModel").value,ratio:ratioMap[$("#aspectRatio").value],quality:"high",puter_output_path:path};if(state.upload)options.input_image=state.upload;media=await puter.ai.txt2img(prompt,options);const src=media.src||media;showResult(src,"image",prompt,path)}else{const path="vayora/creations/"+Date.now()+".mp4";const options={model:$("#videoModel").value,seconds:5,puter_output_path:path};if(state.upload)options.input_reference=state.upload;media=await puter.ai.txt2vid(prompt,options);showResult(media.src||String(media),"video",prompt,path)}$("#resultState").className="result-state ready";$("#resultState").innerHTML="<i></i> HAZIR";$("#studioStatus").textContent="Üretim tamamlandı. İstersen indir veya kütüphanene kaydet.";toast("Üretimin hazır.")}catch(e){$("#resultState").className="result-state";$("#resultState").innerHTML="<i></i> TAMAMLANAMADI";$("#resultCanvas").innerHTML='<div class="generation-error"><span>!</span><h3>Üretim tamamlanamadı.</h3><p>'+escapeHTML(e?.message||"Servis yanıt vermedi. Biraz sonra tekrar dene.")+'</p></div>';$("#studioStatus").textContent="İstek başarısız oldu. Hata mesajını kontrol et.";toast(e?.message||"Üretim başarısız.")}finally{button.disabled=false}};
+async function getVayoraTurnstileToken(){
+ const meta=document.querySelector('meta[name="vayora-turnstile-sitekey"]');
+ const sitekey=meta?.content||"";
+ if(!sitekey||sitekey==="SET_CLOUDFLARE_TURNSTILE_SITE_KEY")throw new Error("VAYORA güvenlik doğrulaması henüz yapılandırılmadı.");
+ for(let n=0;n<30&&!window.turnstile;n++)await new Promise(r=>setTimeout(r,200));
+ if(!window.turnstile)throw new Error("Cloudflare güvenlik doğrulaması yüklenemedi.");
+ const holder=$("#videoTurnstile");
+ if(!holder)throw new Error("Güvenlik doğrulama alanı bulunamadı.");
+ if(!window.vayoraTurnstileWidget){
+  window.vayoraTurnstileWidget=window.turnstile.render(holder,{sitekey,size:"invisible",callback:token=>{window.vayoraTurnstileResolve?.(token)}, "error-callback":()=>window.vayoraTurnstileReject?.(new Error("Güvenlik doğrulaması başarısız.")), "expired-callback":()=>window.vayoraTurnstileReject?.(new Error("Güvenlik doğrulaması zaman aşımına uğradı."))});
+ }
+ return new Promise((resolve,reject)=>{
+  window.vayoraTurnstileResolve=resolve;window.vayoraTurnstileReject=reject;
+  window.turnstile.execute(window.vayoraTurnstileWidget);
+  setTimeout(()=>reject(new Error("Güvenlik doğrulaması zaman aşımına uğradı.")),45000);
+ });
+}
+async function createVayoraVideo(prompt){
+ const aspect=$("#aspectRatio").value;
+ const aspectRatio=aspect==="portrait"?"9:16":aspect==="square"?"1:1":"16:9";
+ const turnstileToken=await getVayoraTurnstileToken();
+ const created=await fetch("/api/video",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt,aspectRatio,turnstileToken})});
+ const job=await created.json().catch(()=>({}));
+ if(!created.ok)throw new Error(job.error||"Video isteği gönderilemedi.");
+ if(!job.id)throw new Error("Video servisi proje kimliği döndürmedi.");
+ $("#studioStatus").textContent="Video sıraya alındı. Hazırlanması birkaç dakika sürebilir…";
+ for(let attempt=0;attempt<120;attempt++){
+  await new Promise(r=>setTimeout(r,5000));
+  const response=await fetch("/api/video?id="+encodeURIComponent(job.id),{cache:"no-store"});
+  const status=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(status.error||"Video durumu alınamadı.");
+  if(status.status==="complete"){
+   const src=status.downloads?.[0]?.url;
+   if(!src)throw new Error("Video tamamlandı ancak indirme bağlantısı gelmedi.");
+   return {src,credits:status.credits_charged};
+  }
+  if(status.status==="error"||status.status==="canceled")throw new Error(status.error||"Video üretimi tamamlanamadı.");
+  $("#studioStatus").textContent=status.status==="rendering"?"Video oluşturuluyor…":"Video üretim sırasını bekliyor…";
+ }
+ throw new Error("Video üretimi uzun sürdü. Daha sonra tekrar kontrol et; yeni bir istek başlatma.");
+}
+$("#generateButton").onclick=async()=>{
+ const prompt=$("#creativePrompt").value.trim();
+ if(!prompt)return toast("Önce ne üretmek istediğini yaz.");
+ const type=state.studio;
+ if(type==="image"&&!window.puter?.ai)return toast("Görsel üretim servisi yüklenemedi. Sayfayı yenileyip tekrar dene.");
+ if(state.upload&&state.upload.size>10*1024*1024)return toast("Görsel dosyası 10 MB sınırını aşmamalı.");
+ if(type==="video"&&state.upload)return toast("Şimdilik metinden video üretimi açık; referans görselle video yakında eklenecek.");
+ if(type==="image"){try{await ensureProviderSession()}catch(e){return toast(e.message)}}
+ const confirmText=type==="image"?"Görsel üretimi seçilen modele göre yapay zekâ kredisi kullanabilir. Devam etmek istiyor musun?":"VAYORA 5 saniyelik 480p video oluşturacak. Bu işlem Magic Hour hesabındaki kredileri kullanır (uygun ücretsiz hesaplarda 120 kredi). Devam edilsin mi?";
+ if(!window.confirm(confirmText))return;
+ const button=$("#generateButton");button.disabled=true;
+ $("#resultState").className="result-state working";$("#resultState").innerHTML="<i></i> ÜRETİLİYOR";
+ $("#studioStatus").textContent=type==="image"?"Görsel hazırlanıyor… Bu işlem biraz sürebilir.":"Güvenlik kontrolü yapılıyor…";
+ $("#resultCanvas").innerHTML='<div class="generation-loader"><div class="loader-orbit"><img src="./assets/vayora-mark.svg" alt=""></div><b>Fikrin şekilleniyor.</b><small>Yapay zekâ üretim yapıyor. Sayfayı kapatma.</small></div>';
+ $("#resultActions").classList.add("hidden");
+ try{
+  if(type==="image"){
+   const path="vayora/creations/"+Date.now()+".png";
+   const options={model:$("#imageModel").value,ratio:ratioMap[$("#aspectRatio").value],quality:"high",puter_output_path:path};
+   if(state.upload)options.input_image=state.upload;
+   const media=await puter.ai.txt2img(prompt,options);
+   showResult(media.src||media,"image",prompt,path);
+  }else{
+   const media=await createVayoraVideo(prompt);
+   showResult(media.src,"video",prompt,null);
+  }
+  $("#resultState").className="result-state ready";$("#resultState").innerHTML="<i></i> HAZIR";
+  $("#studioStatus").textContent="Üretim tamamlandı. İstersen indir veya kütüphanene kaydet.";toast("Üretimin hazır.");
+ }catch(e){
+  $("#resultState").className="result-state";$("#resultState").innerHTML="<i></i> TAMAMLANAMADI";
+  $("#resultCanvas").innerHTML='<div class="generation-error"><span>!</span><h3>Üretim tamamlanamadı.</h3><p>'+escapeHTML(e?.message||"Servis yanıt vermedi. Biraz sonra tekrar dene.")+'</p></div>';
+  $("#studioStatus").textContent="İstek başarısız oldu. Hata mesajını kontrol et.";toast(e?.message||"Üretim başarısız.");
+ }finally{button.disabled=false}
+};
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showResult(src,type,prompt,path){state.result={src,type,prompt,path,name:(type==="image"?"VAYORA görseli":"VAYORA videosu")+" · "+new Date().toLocaleString("tr-TR")};state.resultType=type;$("#resultCanvas").innerHTML=type==="image"?'<img src="'+src+'" alt="Yapay zekâ ile oluşturulan görsel">':'<video src="'+src+'" controls playsinline></video>';$("#resultActions").classList.remove("hidden")}
 $("#downloadResult").onclick=()=>{if(!state.result)return;const a=document.createElement("a");a.href=state.result.src;a.download="vayora-"+Date.now()+(state.resultType==="image"?".png":".mp4");a.target="_blank";a.click()};
