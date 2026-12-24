@@ -1,79 +1,59 @@
 
 export function initNavigation() {
-  const navButtons = document.querySelectorAll(
-    "[data-target], [data-page-link], .nav-link"
-  );
+  const navButtons = document.querySelectorAll("[data-page]");
+  const pages = document.querySelectorAll(".page");
 
-  const sections = document.querySelectorAll(
-    "[data-page], .page-section, [data-section]"
-  );
+  function showPage(pageName) {
+    const targetPage = document.getElementById(`page-${pageName}`);
 
-  function showPage(target) {
-    if (!target) return;
-
-    const targetId = target.replace(/^#/, "");
-    const targetElement = document.getElementById(targetId);
-
-    if (targetElement) {
-      sections.forEach((section) => {
-        const active =
-          section === targetElement ||
-          section.dataset.page === targetId ||
-          section.dataset.section === targetId;
-
-        section.classList.toggle("hidden", !active);
-        section.classList.toggle("active", active);
-      });
-
-      if (sections.length === 0) {
-        targetElement.scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-      }
+    if (!targetPage) {
+      console.warn(`VAYORA: "${pageName}" sayfası bulunamadı.`);
+      return;
     }
 
+    // Sayfaları göster ve gizle
+    pages.forEach((page) => {
+      const isActive = page === targetPage;
+
+      page.classList.toggle("hidden", !isActive);
+      page.classList.toggle("active", isActive);
+    });
+
+    // Menü düğmelerini güncelle
     navButtons.forEach((button) => {
-      const buttonTarget =
-        button.dataset.target ||
-        button.dataset.pageLink ||
-        button.dataset.page ||
-        button.getAttribute("href")?.replace(/^#/, "");
+      const isActive = button.dataset.page === pageName;
 
-      const active = buttonTarget === targetId;
+      button.classList.toggle("active", isActive);
 
-      button.classList.toggle("active", active);
-
-      if (active) {
+      if (isActive) {
         button.setAttribute("aria-current", "page");
       } else {
         button.removeAttribute("aria-current");
       }
     });
 
+    // Sayfa değişim olayını bildir
     document.dispatchEvent(
       new CustomEvent("vayora:pagechange", {
-        detail: { page: targetId }
+        detail: { page: pageName }
       })
     );
   }
 
+  // Menü düğmelerine tıklama
   navButtons.forEach((button) => {
-    button.addEventListener("click", (event) => {
-      const target =
-        button.dataset.target ||
-        button.dataset.pageLink ||
-        button.dataset.page ||
-        button.getAttribute("href")?.replace(/^#/, "");
-
-      if (!target) return;
-
-      event.preventDefault();
-      showPage(target);
+    button.addEventListener("click", () => {
+      showPage(button.dataset.page);
     });
   });
 
-  if (window.location.hash) {
-    showPage(window.location.hash.slice(1));
-  }
+  // Ana sayfadaki hızlı erişim kartları
+  document.querySelectorAll("[data-goto]").forEach((button) => {
+    button.addEventListener("click", () => {
+      showPage(button.dataset.goto);
+    });
+  });
+
+  // İlk açılışta ana sayfayı göster
+  showPage("home");
 }
