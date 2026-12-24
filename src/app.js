@@ -84,7 +84,7 @@ const systemPrompt="Sen VAYORA'nın Türkçe konuşan, dikkatli ve merak uyandı
 function addMessage(role,text){const el=document.createElement("div");el.className="chat-message "+(role==="user"?"user":"assistant");el.textContent=text;$("#chatMessages").append(el);$("#chatMessages").scrollTop=$("#chatMessages").scrollHeight;return el}
 async function ensureProviderSession(){
  if(!window.puter?.auth)throw new Error("Güvenli hesap servisi yüklenemedi. Sayfayı yenileyip tekrar dene.");
- if(await puter.auth.isSignedIn())return true;
+ if(state.user)return true;
  await puter.auth.signIn();
  const user=await puter.auth.getUser();
  if(!user)throw new Error("Hesap oturumu açılamadı.");
