@@ -105,7 +105,7 @@ test("mobile layout has no horizontal overflow", async ({ page }) => {
   await expect(page.locator(".mobile-nav")).toBeVisible();
   await page.locator("#menuToggle").click();
   await expect(page.locator("#sidebar")).toHaveClass(/open/);
-  await page.locator("#menuToggle").click();
+  await page.locator("#closeMenu").click();
   await expect(page.locator("#sidebar")).not.toHaveClass(/open/);
   await page.waitForTimeout(550);
   await page.screenshot({ path: "test-results/vayora-dashboard-mobile.png", fullPage: true });
