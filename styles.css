@@ -246,3 +246,23 @@ body.light{--bg:#eef1fa;--text:#171d33;--line:rgba(38,52,91,.15);color:var(--tex
 @media(max-width:650px){
  #page-home>.home-bottom-grid{margin-top:84px}
 }
+
+/* VAYORA premium celestial sphere motion layer */
+.welcome-hero .hero-art{perspective:1100px}
+.welcome-hero .hero-art:before{content:"";position:absolute;z-index:0;left:33%;top:50%;width:min(62%,440px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.34),transparent 3%),radial-gradient(circle at 65% 35%,rgba(117,218,255,.22),transparent 18%),radial-gradient(circle at 48% 52%,rgba(91,95,210,.20),rgba(8,12,35,.03) 58%,transparent 72%);filter:drop-shadow(0 0 55px rgba(125,103,255,.32));animation:vayora-aura 8s ease-in-out infinite alternate;pointer-events:none}
+.welcome-hero .hero-art:after{content:"";position:absolute;z-index:0;left:33%;top:50%;width:min(55%,390px);aspect-ratio:1;transform:translate(-50%,-50%) rotate(-18deg);border-radius:50%;border:1px solid rgba(156,190,255,.24);background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(151,185,255,.10) 24px,transparent 25px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(151,185,255,.10) 24px,transparent 25px),radial-gradient(ellipse at 30% 28%,rgba(151,211,255,.23),transparent 44%),radial-gradient(ellipse at 70% 75%,rgba(181,118,255,.2),transparent 48%);box-shadow:inset -28px -20px 55px rgba(2,4,18,.78),inset 12px 8px 32px rgba(151,199,255,.15),0 0 48px rgba(110,103,255,.18);mask-image:radial-gradient(circle,#000 62%,transparent 73%);animation:vayora-globe-turn 36s linear infinite;pointer-events:none}
+.welcome-hero .hero-orb{z-index:2;filter:drop-shadow(0 0 18px rgba(170,143,255,.7)) drop-shadow(0 0 48px rgba(93,178,255,.34));animation:orb-float 7s ease-in-out infinite}
+.welcome-hero .orb-halo{filter:blur(3px);opacity:.9;animation:halo-pulse 5s ease-in-out infinite alternate}
+.welcome-hero .orbit{will-change:transform;transform-origin:center}
+.welcome-hero .orbit-one{animation:vayora-orbit 24s linear infinite}
+.welcome-hero .orbit-two{animation:vayora-orbit 32s linear infinite reverse}
+.welcome-hero .orbit-three{animation:vayora-orbit 42s linear infinite}
+.welcome-hero .floating-chip{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 16px 50px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.12)}
+.welcome-hero .orb-label{letter-spacing:.22em;text-shadow:0 0 18px rgba(148,173,255,.5)}
+.feature-card,.editorial-card,.daily-card,.studio-panel,.result-panel{transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease}
+.feature-card:hover{transform:translateY(-5px);box-shadow:0 22px 55px rgba(0,0,0,.24)}
+@keyframes vayora-globe-turn{to{transform:translate(-50%,-50%) rotate(342deg)}}
+@keyframes vayora-aura{from{opacity:.62;scale:.94}to{opacity:1;scale:1.06}}
+@keyframes vayora-orbit{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){.welcome-hero *, .feature-card,.button{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:650px){.welcome-hero .hero-art:before,.welcome-hero .hero-art:after{left:50%;width:min(76%,330px)}}
