@@ -18,29 +18,57 @@
 
     <!-- WELCOME -->
     <section id="welcome" class="welcome-screen">
-      <div class="welcome-brand">
-        <div class="brand">
+      <header class="welcome-topbar">
+        <div class="welcome-brand brand">
           <span class="brand-mark">V</span>
-          <span>VAYORA</span>
+          <span class="welcome-brand-name">VAYORA</span>
         </div>
-        <span class="eyebrow">BEYOND CURIOSITY</span>
+        <nav class="welcome-nav" aria-label="Ana gezinme">
+          <span class="welcome-nav-active">⌂ <b>Ana Sayfa</b></span>
+          <span>▦ Oyunlar</span><span>◈ Keşfet</span><span>⌘ Araçlar</span><span>✧ Yapay Zekâ</span>
+        </nav>
+        <div class="welcome-top-actions"><span>🌐 TR</span><button type="button" class="welcome-theme" aria-label="Tema">◐</button></div>
+      </header>
+
+      <div class="welcome-main">
+        <div class="welcome-copy">
+          <p class="eyebrow">A WORLD BEYOND LIMITS</p>
+          <p class="welcome-greeting">Hoş Geldin,</p>
+          <h1>VAYORA</h1>
+          <p class="welcome-tagline">Sınırları aşan bir dünya seni bekliyor...</p>
+          <div class="welcome-rule"><span>✦</span></div>
+          <p class="intro">Oyunlar, yapay zekâ, bilgi, keşif ve daha fazlası...<br>Hepsi tek bir platformda, tamamen senin için.</p>
+          <div class="welcome-actions">
+            <button class="primary" id="guestBtn">🚀 Şimdi Keşfet <span>→</span></button>
+            <button class="secondary" id="loginBtn">Giriş Yap</button>
+            <button class="text-button" id="registerBtn">Ücretsiz hesap oluştur</button>
+          </div>
+        </div>
+
+        <div class="welcome-emblem" aria-hidden="true"><span>V</span></div>
+
+        <aside class="welcome-login-panel">
+          <div class="login-panel-heading"><span>♙</span><div><h2>Hesabına Giriş Yap</h2><p>VAYORA dünyasına katıl ve daha fazlasını keşfet.</p></div></div>
+          <label for="welcomeEmail">E-posta Adresin</label>
+          <input id="welcomeEmail" type="email" placeholder="E-posta Adresin" autocomplete="email">
+          <label for="welcomePassword">Şifre</label>
+          <input id="welcomePassword" type="password" placeholder="Şifren" autocomplete="current-password">
+          <div class="login-panel-meta"><span>□ Beni Hatırla</span><span>Şifremi Unuttum?</span></div>
+          <button class="primary login-submit" type="button" id="welcomeLoginSubmit">⇥ &nbsp; Giriş Yap</button>
+          <div class="login-divider"><span>Hesabın yok mu?</span></div>
+          <button class="secondary login-register" type="button" data-register-open>♙ &nbsp; Hesap Oluştur</button>
+          <div class="login-or">veya</div>
+          <button class="secondary login-guest" type="button" data-guest-open>ϟ &nbsp; Misafir Olarak Devam Et <small>Şimdilik ücretsiz</small></button>
+        </aside>
       </div>
 
-      <div class="welcome-orb">
-        <div class="orb-core">V</div>
-      </div>
-
-      <p class="eyebrow">A WORLD OF DISCOVERY</p>
-      <h1>Merakın <span>ötesine</span> geç.</h1>
-      <p class="intro">Keşfet. Öğren. Oyna. Sınırlarını genişlet.</p>
-
-      <div class="welcome-actions">
-        <button class="primary" id="guestBtn">Keşfetmeye başla</button>
-        <button class="secondary" id="loginBtn">Giriş yap</button>
-        <button class="text-button" id="registerBtn">Ücretsiz hesap oluştur</button>
-      </div>
-
-      <p class="notice">BEYOND CURIOSITY · VAYORA</p>
+      <section class="welcome-features" aria-label="VAYORA özellikleri">
+        <article><span>🎮</span><div><b>Oyun Dünyası</b><small>Eğlencenin sınırlarını zorla!</small></div><i>→</i></article>
+        <article><span>◉</span><div><b>Keşif Alanları</b><small>Yeni bilgiler keşfet, dünyayı tanı!</small></div><i>→</i></article>
+        <article><span>▣</span><div><b>Gelişmiş Araçlar</b><small>Hayatını kolaylaştıran akıllı araçlar!</small></div><i>→</i></article>
+        <article><span>✧</span><div><b>Yapay Zekâ Asistanı</b><small>Her zaman yanında, her soruna çözüm!</small></div><i>→</i></article>
+      </section>
+      <footer class="welcome-footer"><span>✦ &nbsp; VAYORA</span><span>Daha fazlasını keşfetmeye devam et...</span><span class="welcome-social">◉ &nbsp; ▶ &nbsp; 𝕏 &nbsp; ◎</span></footer>
     </section>
 
     <!-- DASHBOARD -->
@@ -294,5 +322,12 @@
   </div>
 
   <script type="module" src="./src/app.js"></script>
+  <script>
+    document.addEventListener("click", (event) => {
+      if (event.target.closest("[data-register-open]")) document.getElementById("registerBtn")?.click();
+      if (event.target.closest("[data-guest-open]")) document.getElementById("guestBtn")?.click();
+      if (event.target.closest("#welcomeLoginSubmit")) document.getElementById("loginBtn")?.click();
+    });
+  </script>
 </body>
 </html>
