@@ -9,43 +9,84 @@ const dashboard = document.querySelector("#dashboard");
 const modal = document.querySelector("#modal");
 
 const showModal = (title, message) => {
-  document.querySelector("#modalTitle").textContent = title;
-  document.querySelector("#modalText").textContent = message;
+  const modalTitle = document.querySelector("#modalTitle");
+  const modalText = document.querySelector("#modalText");
+
+  if (!modal || !modalTitle || !modalText) return;
+
+  modalTitle.textContent = title;
+  modalText.textContent = message;
   modal.classList.remove("hidden");
 };
 
-document.querySelector("#guestBtn").addEventListener("click", () => {
-  sessionStorage.setItem("vayora_guest", "true");
+const closeModal = () => {
+  modal?.classList.add("hidden");
+};
+
+// Misafir oturumunu aç
+const openDashboard = () => {
+  if (!welcome || !dashboard) return;
+
   welcome.classList.add("hidden");
   dashboard.classList.remove("hidden");
+};
+
+const guestBtn = document.querySelector("#guestBtn");
+
+guestBtn?.addEventListener("click", () => {
+  sessionStorage.setItem("vayora_guest", "true");
+  openDashboard();
 });
 
-document.querySelector("#loginBtn").addEventListener("click", () => {
+// Önceki misafir oturumunu kontrol et
+if (sessionStorage.getItem("vayora_guest") === "true") {
+  openDashboard();
+}
+
+// Giriş
+document.querySelector("#loginBtn")?.addEventListener("click", () => {
   showModal(
     "Giriş sistemi hazırlanıyor",
-    "Gerçek giriş için Supabase Auth bağlantısı kurulacak. Bu düğme henüz oturum açmaz."
+    "Gerçek giriş için güvenli Supabase Auth bağlantısı kurulacak. Bu düğme henüz oturum açmaz."
   );
 });
 
-document.querySelector("#registerBtn").addEventListener("click", () => {
+// Üyelik
+document.querySelector("#registerBtn")?.addEventListener("click", () => {
   showModal(
     "Üyelik sistemi hazırlanıyor",
-    "Ücretsiz hesap kaydı ve güvenli kimlik doğrulama sonraki aşamada etkinleşecek."
+    "Ücretsiz hesap oluşturma sistemi sonraki aşamada etkinleşecek."
   );
 });
 
-document.querySelector("#closeModal").addEventListener("click", () => {
-  modal.classList.add("hidden");
+// Modal kontrolleri
+document.querySelector("#closeModal")?.addEventListener("click", closeModal);
+document.querySelector("#modalOk")?.addEventListener("click", closeModal);
+
+modal?.addEventListener("click", (event) => {
+  if (event.target === modal) closeModal();
 });
 
-document.querySelector("#modalOk").addEventListener("click", () => {
-  modal.classList.add("hidden");
-});
+// Tema sistemi
+const themeBtn = document.querySelector("#themeBtn");
 
-document.querySelector("#themeBtn").addEventListener("click", () => {
+const savedTheme = localStorage.getItem("vayora_theme");
+
+if (savedTheme === "light") {
+  document.body.classList.add("light");
+}
+
+themeBtn?.addEventListener("click", () => {
   document.body.classList.toggle("light");
+
+  const currentTheme = document.body.classList.contains("light")
+    ? "light"
+    : "dark";
+
+  localStorage.setItem("vayora_theme", currentTheme);
 });
 
+// Uygulama modüllerini başlat
 initNavigation();
 initGames();
 initEncyclopedia();
