@@ -118,3 +118,6 @@ body.light{--bg:#eef1fa;--text:#171d33;--line:rgba(38,52,91,.15);color:var(--tex
 .chat-history-item{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:1px solid transparent;border-radius:7px;background:transparent;padding:9px 8px;color:#8d9ab8;font-size:9px}
 .chat-history-item:hover{background:#ffffff08;color:#e3e8fb;border-color:var(--line)}
 .chat-history-item:focus-visible{outline:2px solid var(--cyan)}
+
+.chat-history-clear{align-self:flex-start;margin-top:10px;border:0;background:transparent;color:#7986a4;font-size:8px;padding:7px 2px}
+.chat-history-clear:hover{color:#e2b4c6}
