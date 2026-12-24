@@ -266,3 +266,11 @@ body.light{--bg:#eef1fa;--text:#171d33;--line:rgba(38,52,91,.15);color:var(--tex
 @keyframes vayora-orbit{to{rotate:360deg}}
 @media(prefers-reduced-motion:reduce){.welcome-hero *, .feature-card,.button{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:650px){.welcome-hero .hero-art:before,.welcome-hero .hero-art:after{left:50%;width:min(76%,330px)}}
+
+/* Dedicated planet artwork: keep the globe crisp and its light layers behind it */
+.welcome-hero .hero-art:after{display:none}
+.welcome-hero .hero-art:before{z-index:0;left:33%;width:min(66%,470px);background:radial-gradient(circle,rgba(130,162,255,.18),rgba(115,83,220,.10) 42%,transparent 72%);filter:blur(18px)}
+.welcome-hero .hero-orb{width:min(78%,560px);mix-blend-mode:normal;object-fit:contain;filter:drop-shadow(0 0 22px rgba(129,188,255,.28)) drop-shadow(0 0 60px rgba(137,103,255,.24));animation:planet-hover 8s ease-in-out infinite}
+@media(min-width:651px){.welcome-hero .hero-orb{width:min(78%,560px);left:-5%}}
+@media(max-width:650px){.welcome-hero .hero-orb{width:min(94%,380px);left:auto;top:auto;translate:none}}
+@keyframes planet-hover{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-12px) rotate(1.2deg)}}
