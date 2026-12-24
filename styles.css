@@ -155,11 +155,7 @@ body{background:#040714;background-image:radial-gradient(ellipse at 82% 4%,rgba(
 .mobile-brandbar{background:rgba(5,10,25,.95);backdrop-filter:blur(20px);border-bottom-color:#6576a544}
 @media(max-width:1050px){.welcome-stage{grid-template-columns:minmax(0,1fr) 350px;gap:28px}.welcome-copy h1{font-size:clamp(76px,10vw,116px)}}
 @media(max-width:760px){
- .welcome-screen{display:block!important;background-position:57% center;background-size:auto 100%;background-attachment:scroll}
- .welcome-screen:before{background:linear-gradient(90deg,#030716e8,#03071688 70%,#03071677),linear-gradient(0deg,#030716f7,transparent 55%)}
- .welcome-header{height:67px}.welcome-stage{padding-top:25px;gap:20px}
- .welcome-copy h1{font-size:clamp(66px,17vw,90px)}.welcome-hello{font-size:25px}
- .auth-card{padding:19px 17px}.welcome-features button{min-height:72px}
+ .welcome-screen{display:none!important}
  .dashboard-hero{min-height:580px;background-position:91% center,57% center;background-size:auto 100%,cover;border-radius:0}
  .hero-copy{max-width:78%}.hero-copy h2{font-size:clamp(43px,11vw,66px)}
  .hero-copy p{font-size:15px;line-height:1.58}
