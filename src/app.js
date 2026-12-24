@@ -46,7 +46,7 @@ let activeFilter="Tümü";function renderArticles(){const q=$("#articleSearch").
 function setFilter(filter){activeFilter=filter;$$("[data-filter]").forEach(b=>b.classList.toggle("selected",b.dataset.filter===filter));renderArticles();$("#articleGrid").scrollIntoView({behavior:"smooth",block:"start"})}
 $("#articleSearch").oninput=renderArticles;$$("[data-filter]").forEach(b=>b.onclick=()=>setFilter(b.dataset.filter));
 function showArticle(id){const a=articles.find(x=>x.id===id);if(!a)return;$("#articleGrid").innerHTML='<article class="article-detail"><button id="articleBack" class="text-button">← Bilgi Atlası</button><div class="article-detail-image"><img src="'+a.img+'" alt=""></div><span class="eyebrow">'+a.cat.toLocaleUpperCase("tr")+' / '+a.read+'</span><h2>'+a.title+'</h2><p>'+a.body+'</p><div class="article-detail-actions"><button class="button button-outline" id="saveArticle">♡ Kaydet</button><button class="button button-outline" id="shareArticle">↗ Paylaş</button></div></article>';$("#articleBack").onclick=renderArticles;$("#saveArticle").onclick=()=>saveBookmark(a.id);$("#shareArticle").onclick=async()=>{try{await navigator.clipboard.writeText(location.href+"#"+a.id);toast("Bağlantı kopyalandı.")}catch{toast("Paylaşım bu tarayıcıda kullanılamıyor.")}}}
-function saveBookmark(id){const arr=JSON.parse(localStorage.getItem("vayora_bookmarks")||"[]");if(!arr.includes(id))arr.push(id);localStorage.setItem("vayora_bookmarks",JSON.stringify(arr));toast("İçerik koleksiyonuna eklendi.")}
+function saveBookmark(id){const arr=JSON.parse(localStorage.getItem("vayora_bookmarks")||"[]");if(!arr.includes(id))arr.push(id);localStorage.setItem("vayora_bookmarks",JSON.stringify(arr));toast("İçerik koleksiyonuna eklendi.");if(state.page==="library")renderLibrary()}
 $$(".studio-tab").forEach(b=>b.onclick=()=>setStudio(b.dataset.studio));function setStudio(type){state.studio=type;$$(".studio-tab").forEach(b=>b.classList.toggle("active",b.dataset.studio===type));$("#imageModel").classList.toggle("hidden",type!=="image");$("#videoModel").classList.toggle("hidden",type!=="video");$("#referenceUploadWrap").classList.remove("hidden");$("#aspectRatio").disabled=type==="video";$("#generateLabel").textContent=type==="image"?"Görsel oluştur":"Video oluştur";$("#studioStatus").textContent=type==="image"?"Metninden yeni bir görsel üret.":"Metninden kısa bir video üret; istersen başlangıç görseli ekle."}
 $("#creativePrompt").oninput=e=>$("#promptCount").textContent=e.target.value.length+" / 1200";
 $("#enhancePrompt").onclick=async()=>{const prompt=$("#creativePrompt").value.trim();if(!prompt)return toast("Önce fikrini birkaç kelimeyle yaz.");if(!window.puter?.ai)return toast("Yapay zekâ servisi şu anda yüklenemedi.");const b=$("#enhancePrompt");b.disabled=true;b.textContent="Fikir geliştiriliyor…";try{const r=await puter.ai.chat("Aşağıdaki görsel/video üretim fikrini Türkçe olarak daha ayrıntılı, net ve görsel açıdan zengin bir prompt haline getir. Yeni konu uydurma. Yalnızca geliştirilmiş promptu döndür.\n\n"+prompt,{model:"gpt-6-luna",max_tokens:350});$("#creativePrompt").value=(r.message?.content||r).toString().trim();$("#promptCount").textContent=$("#creativePrompt").value.length+" / 1200";toast("Fikrin geliştirildi.")}catch(e){toast(e?.message||"Prompt geliştirilemedi.")}finally{b.disabled=false;b.textContent="✧ Fikrimi geliştir"}};
@@ -62,7 +62,22 @@ let dbPromise;function openDB(){if(!("indexedDB"in window))return Promise.reject
 async function dbSave(item){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction("items","readwrite");tx.objectStore("items").put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 async function dbAll(){const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction("items").objectStore("items").getAll();req.onsuccess=()=>resolve(req.result.sort((a,b)=>b.created-a.created));req.onerror=()=>reject(req.error)})}
 async function dbDelete(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction("items","readwrite");tx.objectStore("items").delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
-async function renderLibrary(){try{let items=await dbAll();if(window.puter?.fs?.getReadURL){for(const item of items){if(item.path){try{item.src=await puter.fs.getReadURL(item.path,"30d");await dbSave(item)}catch(e){console.warn("Library refresh skipped",e)}}}}if(state.libraryFilter!=="all")items=items.filter(x=>x.type===state.libraryFilter);$("#libraryGrid").innerHTML=items.length?items.map(x=>'<article class="library-item">'+(x.type==="image"?'<img loading="lazy" src="'+x.src+'" alt="">':'<video src="'+x.src+'" controls preload="metadata"></video>')+'<div><b>'+escapeHTML(x.name)+'</b><small>'+new Date(x.created).toLocaleString("tr-TR")+'</small><button class="text-button" data-remove-item="'+x.id+'">Sil</button></div></article>').join(""):'<div class="library-empty"><span>▧</span><h3>Bu koleksiyonda henüz içerik yok.</h3><p>Stüdyoda üretim yapıp buraya kaydedebilirsin.</p><button class="button button-primary" data-page="studio">Stüdyoya git <span>↗</span></button></div>'}catch(e){$("#libraryGrid").innerHTML='<div class="library-empty"><h3>Kütüphane açılamadı.</h3><p>'+escapeHTML(e.message)+'</p></div>'}$$("[data-remove-item]").forEach(b=>b.onclick=async()=>{await dbDelete(b.dataset.removeItem);renderLibrary()})}
+async function renderLibrary(){
+ try{
+  let items=await dbAll();
+  if(window.puter?.fs?.getReadURL){for(const item of items){if(item.path){try{item.src=await puter.fs.getReadURL(item.path,"30d");await dbSave(item)}catch(e){console.warn("Library refresh skipped",e)}}}}
+  const bookmarks=JSON.parse(localStorage.getItem("vayora_bookmarks")||"[]").map(id=>articles.find(a=>a.id===id)).filter(Boolean);
+  let media=items;
+  if(state.libraryFilter==="article")media=[];
+  else if(state.libraryFilter!=="all")media=items.filter(x=>x.type===state.libraryFilter);
+  const articleCards=(state.libraryFilter==="all"||state.libraryFilter==="article")?bookmarks.map(a=>'<article class="library-item article-library"><img loading="lazy" src="'+a.img+'" alt=""><div><b>'+escapeHTML(a.title)+'</b><small>'+a.cat+' · Kaydedilen makale</small><button class="text-button" data-article="'+a.id+'">Makaleyi aç ↗</button><button class="text-button" data-remove-bookmark="'+a.id+'">Kaldır</button></div></article>'):[];
+  const mediaCards=media.map(x=>'<article class="library-item">'+(x.type==="image"?'<img loading="lazy" src="'+x.src+'" alt="">':'<video src="'+x.src+'" controls preload="metadata"></video>')+'<div><b>'+escapeHTML(x.name)+'</b><small>'+new Date(x.created).toLocaleString("tr-TR")+'</small><button class="text-button" data-remove-item="'+x.id+'">Sil</button></div></article>');
+  const cards=[...mediaCards,...articleCards];
+  $("#libraryGrid").innerHTML=cards.length?cards.join(""):'<div class="library-empty"><span>▧</span><h3>Bu koleksiyonda henüz içerik yok.</h3><p>Stüdyoda üretim yap veya Bilgi Atlası’ndan makale kaydet.</p><button class="button button-primary" data-page="studio">Stüdyoya git <span>↗</span></button></div>';
+ }catch(e){$("#libraryGrid").innerHTML='<div class="library-empty"><h3>Kütüphane açılamadı.</h3><p>'+escapeHTML(e.message)+'</p></div>'}
+ $$("[data-remove-item]").forEach(b=>b.onclick=async()=>{await dbDelete(b.dataset.removeItem);renderLibrary()});
+ $$("[data-remove-bookmark]").forEach(b=>b.onclick=()=>{const arr=JSON.parse(localStorage.getItem("vayora_bookmarks")||"[]").filter(x=>x!==b.dataset.removeBookmark);localStorage.setItem("vayora_bookmarks",JSON.stringify(arr));renderLibrary()});
+}
 $$("[data-library-filter]").forEach(b=>b.onclick=()=>{state.libraryFilter=b.dataset.libraryFilter;$$("[data-library-filter]").forEach(x=>x.classList.toggle("selected",x===b));renderLibrary()});$("#clearLibrary").onclick=async()=>{if(!confirm("Kütüphanendeki tüm yerel kayıtlar silinsin mi?"))return;const db=await openDB();const tx=db.transaction("items","readwrite");tx.objectStore("items").clear();tx.oncomplete=()=>{renderLibrary();toast("Kütüphane temizlendi.")}};
 const systemPrompt="Sen VAYORA'nın Türkçe konuşan, dikkatli ve merak uyandıran yapay zekâ asistanısın. Açık, doğru, anlaşılır yanıtlar ver. Bilmediğin şeyleri uydurma; güncel bilgi gerekiyorsa güncel olmayabileceğini söyle. Öğrenmeyi teşvik et, güvenli ve saygılı kal. Gerektiğinde örnekler ve adım adım açıklamalar sun. Kullanıcının yaşı küçük olabilir; yanıtlarını yaşa uygun tut.";
 function addMessage(role,text){const el=document.createElement("div");el.className="chat-message "+(role==="user"?"user":"assistant");el.textContent=text;$("#chatMessages").append(el);$("#chatMessages").scrollTop=$("#chatMessages").scrollHeight;return el}
@@ -82,3 +97,33 @@ function calcPercent(){const a=$("#percentValue").value,b=$("#percentRate").valu
 $("#textInput").oninput=e=>{const v=e.target.value;const words=v.trim()?v.trim().split(/\s+/).length:0;$("#textStats").textContent=words+" kelime · "+v.length+" karakter · "+(words?Math.max(1,Math.ceil(words/200)):0)+" dk okuma"};
 function timerRender(){const m=Math.floor(state.timer/60),s=state.timer%60;$("#focusTimer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}$("#timerStart").onclick=()=>{if(state.timerId){clearInterval(state.timerId);state.timerId=null;$("#timerStart").textContent="Devam et";return}$("#timerStart").textContent="Duraklat";state.timerId=setInterval(()=>{state.timer=Math.max(0,state.timer-1);timerRender();if(!state.timer){clearInterval(state.timerId);state.timerId=null;$("#timerStart").textContent="Başlat";toast("Odak seansı tamamlandı.")}},1000)};$("#timerReset").onclick=()=>{clearInterval(state.timerId);state.timerId=null;state.timer=1500;timerRender();$("#timerStart").textContent="Başlat"};timerRender();
 checkIdentity();
+async function requireAIConsent(label){
+ return window.confirm(label+" işlemi harici yapay zekâ servisi kullanır ve hesabının kredilerini tüketebilir. Sağlayıcıdaki kullanım koşullarını ve olası maliyeti kontrol ettiysen devam edebilirsin. Devam edilsin mi?");
+}
+$("#visionAnalyze").onclick=async()=>{
+ const file=$("#visionFile").files?.[0];if(!file)return toast("Önce bir görsel seç.");
+ if(!window.puter?.ai)return toast("AI servisi yüklenemedi.");
+ if(!await requireAIConsent("Görsel analizi"))return;
+ const b=$("#visionAnalyze");b.disabled=true;$("#visionResult").textContent="Görsel inceleniyor…";
+ try{const r=await puter.ai.img2txt(file);$("#visionResult").textContent=typeof r==="string"?r:JSON.stringify(r)}
+ catch(e){$("#visionResult").textContent="Analiz yapılamadı: "+(e.message||"Bilinmeyen hata")}
+ finally{b.disabled=false}
+};
+$("#speechGenerate").onclick=async()=>{
+ const value=$("#speechText").value.trim();if(!value)return toast("Önce seslendirilecek metni yaz.");
+ if(!window.puter?.ai)return toast("AI servisi yüklenemedi.");
+ if(!await requireAIConsent("Metin-ses üretimi"))return;
+ const b=$("#speechGenerate");b.disabled=true;$("#speechResult").textContent="Ses oluşturuluyor…";
+ try{const audio=await puter.ai.txt2speech(value);$("#speechResult").replaceChildren(audio);audio.controls=true;audio.style.width="100%";toast("Ses hazır.")}
+ catch(e){$("#speechResult").textContent="Ses oluşturulamadı: "+(e.message||"Bilinmeyen hata")}
+ finally{b.disabled=false}
+};
+$("#audioTranscribe").onclick=async()=>{
+ const file=$("#audioFile").files?.[0];if(!file)return toast("Önce bir ses dosyası seç.");
+ if(!window.puter?.ai)return toast("AI servisi yüklenemedi.");
+ if(!await requireAIConsent("Ses dökümü"))return;
+ const b=$("#audioTranscribe");b.disabled=true;$("#transcriptResult").textContent="Ses çözümleniyor…";
+ try{const r=await puter.ai.speech2txt(file);$("#transcriptResult").textContent=r.text||JSON.stringify(r)}
+ catch(e){$("#transcriptResult").textContent="Döküm alınamadı: "+(e.message||"Bilinmeyen hata")}
+ finally{b.disabled=false}
+};
