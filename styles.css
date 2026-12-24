@@ -54,7 +54,7 @@ body:not(.app-on) .mobile-nav{display:none!important}
  #page-home>.dashboard-grid>.question .answers button{min-height:34px;border-radius:14px;font-size:11px;background:linear-gradient(145deg,#151e3d,#0b142a)}
  #page-home>.dashboard-grid>.question>p{font-size:9px;margin-top:8px}
  .app-footer{padding:18px 16px;margin:0 0 88px;border-top:1px solid rgba(133,157,224,.18);background:#050a18}
- .app-footer:before{content:"V";display:inline-grid;place-items:center;width:35px;height:35px;margin-right:10px;border:1px solid #7759c8;border-radius:50%;font:26px Georgia;color:#b99aff;vertical-align:middle}
+ 
 }
 @media(max-width:420px){.mobile-brandbar{padding-inline:15px}.mobile-brand b{font-size:15px}.mobile-brand>span{font-size:36px}.dashboard-hero{min-height:278px}.hero-copy{max-width:83%}.hero-copy p{font-size:13px}.answers{gap:5px}.answers button{font-size:9px}.welcome-features small{display:none}}
 @media(prefers-reduced-motion:no-preference){.welcome-copy,.auth-card{animation:floatIn .8s cubic-bezier(.2,.7,.2,1) both}.auth-card{animation-delay:.13s}@keyframes floatIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}}
