@@ -1197,3 +1197,13 @@ body {
     font-size: 35px;
   }
 }
+
+
+/* VAYORA compatibility: match the footer class used by index.html. */
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 20px 12px 0;
+  color: #65718b;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
