@@ -8,3 +8,50 @@ body.light{background:#edf1fa;color:#1c2741}body.light .app-shell{background:#ed
 
 /* Mobile bar is only visible after entering the application. */
 body:not(.app-on) .mobile-nav{display:none!important}
+
+/* Reference-matched mobile home composition */
+.mobile-brandbar{display:none}
+.mobile-hero-title,.mobile-hero-copy,.mobile-hero-cta,.mobile-game-cta{display:none}
+@media(max-width:760px){
+  .welcome-screen{display:none!important}
+  .app-shell.hidden{display:block!important}
+  .mobile-brandbar{height:68px;display:flex;align-items:center;justify-content:space-between;padding:7px 22px;border-bottom:1px solid #52618b66;background:#050a19}
+  .mobile-brand{display:flex;align-items:center;gap:12px}
+  .mobile-brand>span{font: bold 52px Georgia;color:#a9b8ff;text-shadow:0 0 12px #8a5cff,0 0 26px #398be9}
+  .mobile-brand b{font-size:20px;letter-spacing:3px}
+  .mobile-brand small{display:block;font-size:9px;letter-spacing:1.6px;color:#aebbd7}
+  .mobile-brandbar>div{display:flex;gap:9px}
+  .mobile-brandbar button{border:1px solid #58658b;border-radius:22px;background:#0a1228;color:#e1e8ff;padding:10px 12px;font-size:11px}
+  .app-topbar{display:none}
+  .page-content{padding:0 14px 100px}
+  .page-welcome{display:none}
+  .dashboard-hero{min-height:565px;margin:0 -14px 16px;border:0;border-radius:0;padding:42px 24px 28px;align-items:flex-start;background-position:92% center,center;background-size:auto 100%,cover}
+  .dashboard-hero:before{background:linear-gradient(90deg,#030817f2 0%,#030817c9 38%,#03081755 65%,#03081712 100%),linear-gradient(0deg,#030817c9,transparent 45%)}
+  .hero-copy{max-width:76%;padding-top:10px}
+  .hero-copy>small{display:block;font-size:10px;letter-spacing:2px;margin-bottom:20px}
+  .hero-copy h2{font-size:clamp(43px,11vw,66px);line-height:1.02;margin:0 0 24px;letter-spacing:-1.5px}
+  .desktop-hero-title,.desktop-hero-copy,.desktop-hero-cta,.desktop-ai-cta{display:none!important}
+  .mobile-hero-title,.mobile-hero-copy,.mobile-hero-cta,.mobile-game-cta{display:inline}
+  .mobile-hero-title em{font-style:normal;background:linear-gradient(90deg,#a54dff,#53d7ff);background-clip:text;color:transparent}
+  .hero-copy p{font-size:16px;line-height:1.55;color:#d8e1fa;max-width:290px}
+  .hero-copy .btn{display:flex;width:max-content;max-width:100%;margin-top:22px;padding:15px 20px;border-radius:13px;font-size:13px}
+  .hero-copy .mobile-game-cta{margin-top:12px;background:#080f25bb;border-color:#6675a7;padding:14px 18px}
+  .dots{right:24px;bottom:20px;font-size:12px;letter-spacing:8px}
+  .section-heading{margin:18px 0 13px;padding:16px 14px;border:1px solid #596b9a;border-left:4px solid #a34cff;border-radius:12px;background:linear-gradient(115deg,#101a36,#080f22)}
+  .section-heading small{display:none}
+  .section-heading h2{font-size:24px;margin:0}
+  .quick-grid{gap:12px}
+  .quick-grid button{min-height:150px;padding:18px;border:1px solid #53658f;border-radius:16px;background:linear-gradient(140deg,#151d3d,#091327);font-size:30px;box-shadow:inset 0 0 22px #8b55ff0b}
+  .quick-grid b{font-size:15px}
+  .quick-grid small{font-size:12px;line-height:1.45}
+  .dashboard-grid{gap:14px}
+  .panel{border-radius:16px;padding:18px}
+  .question h3{font-size:19px;line-height:1.35}
+  .answers button{font-size:13px;padding:13px 4px}
+  .question>p{font-size:12px}
+  .app-footer{padding:22px 8px;margin:0 0 6px;font-size:12px}
+  .app-footer b{font-size:18px}
+  .mobile-nav{display:flex!important;min-height:78px;padding:10px 6px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #52618b;background:#050a19f5}
+  .mobile-nav button{font-size:25px}
+  .mobile-nav small{font-size:11px}
+}
