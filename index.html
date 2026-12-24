@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
 <script src="https://js.puter.com/v2/"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body id="top">
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="grain"></div>
@@ -105,7 +106,8 @@
               <div class="prompt-tools"><span id="promptCount">0 / 1200</span><button id="enhancePrompt" class="subtle-button">✧ Fikrimi geliştir</button></div>
               <div id="referenceUploadWrap" class="upload-wrap"><label for="referenceFile">GÖRSEL REFERANSI <small>(isteğe bağlı · görsel düzenleme veya image-to-video)</small></label><label class="upload-zone" for="referenceFile"><span>＋</span><b>Bir görsel ekle</b><small>JPG, PNG veya WEBP · en fazla 10 MB</small><input type="file" id="referenceFile" accept="image/png,image/jpeg,image/webp"></label><div id="uploadPreview" class="upload-preview hidden"></div></div>
               <div class="studio-options"><div><label for="imageModel">MODEL</label><select id="imageModel"><option value="gpt-image-2.6-flare">GPT Image 2.6 · Flare</option><option value="gemini-3.1-flash-image">Gemini 3.1 Flash Image</option></select><select id="videoModel" class="hidden"><option value="togetherai:wan-ai/wan2.7-t2v">Wan 2.7 · Video</option><option value="google/veo-3.1-lite">Veo 3.1 Lite</option><option value="bytedance/seedance-1.0-lite">Seedance 1.0 Lite</option></select></div><div><label for="aspectRatio">EN-BOY ORANI</label><select id="aspectRatio"><option value="landscape">16:9 · Yatay</option><option value="square">1:1 · Kare</option><option value="portrait">9:16 · Dikey</option></select></div></div>
-              <div class="studio-notice"><span>ⓘ</span><p>Üretim harici yapay zekâ modelleriyle çalışır. Model, süre ve çözünürlüğe göre kredi tüketimi değişebilir. <a href="https://developer.puter.com/ai/" target="_blank" rel="noopener">Model ve kredi bilgilerini incele ↗</a></p></div>
+              <div class="studio-notice"><span>ⓘ</span><p>Video üretimi VAYORA güvenli sunucusu üzerinden yapılır. 5 saniye, 480p LTX-2.5; uygun ücretsiz hesaplarda 120 kredi. Üretimden önce onay istenir.</p></div>
+              <div id="videoTurnstile" class="hidden" aria-hidden="true"></div>
               <button id="generateButton" class="button button-primary generate-button"><span class="generate-icon">✳</span> <span id="generateLabel">Görsel oluştur</span><span>↗</span></button>
               <p class="studio-status" id="studioStatus" aria-live="polite">Hazır olduğunda üretime başlayabilirsin.</p>
             </div>
