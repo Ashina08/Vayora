@@ -80,6 +80,8 @@ test("AI studio generation, library and chat use working controls", async ({ pag
   await page.goto("/");
   await page.locator("#guestButton").click();
   await page.locator('.side-link[data-page="studio"]').click();
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: "test-results/vayora-studio-desktop.png", fullPage: true });
   await page.locator("#creativePrompt").fill("A luminous glass city above a quiet ocean");
   await page.locator("#generateButton").click();
   await expect(page.locator("#resultCanvas img")).toBeVisible();
@@ -101,6 +103,10 @@ test("mobile layout has no horizontal overflow", async ({ page }) => {
   await page.goto("/");
   await page.locator("#guestButton").click();
   await expect(page.locator(".mobile-nav")).toBeVisible();
+  await page.locator("#menuToggle").click();
+  await expect(page.locator("#sidebar")).toHaveClass(/open/);
+  await page.locator("#menuToggle").click();
+  await expect(page.locator("#sidebar")).not.toHaveClass(/open/);
   await page.waitForTimeout(550);
   await page.screenshot({ path: "test-results/vayora-dashboard-mobile.png", fullPage: true });
   const widths = await page.evaluate(() => ({
@@ -115,4 +121,53 @@ test("mobile layout has no horizontal overflow", async ({ page }) => {
     document: document.documentElement.scrollWidth
   }));
   expect(studioWidths.document).toBeLessThanOrEqual(studioWidths.viewport + 1);
+});
+test("video, OCR, speech and all game modes respond", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/");
+  await page.locator("#guestButton").click();
+
+  await page.locator('.side-link[data-page="studio"]').click();
+  await page.locator('[data-studio="video"]').click();
+  await page.locator("#creativePrompt").fill("A slow cinematic camera move across a glowing futuristic garden");
+  await page.locator("#referenceFile").setInputFiles({
+    name: "reference.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/ZV8AAAAASUVORK5CYII=", "base64")
+  });
+  await page.locator("#generateButton").click();
+  await expect(page.locator("#resultCanvas video")).toBeVisible();
+
+  await page.locator('.side-link[data-page="tools"]').click();
+  await page.locator("#visionFile").setInputFiles({
+    name: "text.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/ZV8AAAAASUVORK5CYII=", "base64")
+  });
+  await page.locator("#visionAnalyze").click();
+  await expect(page.locator("#visionResult")).toContainText("Örnek görsel açıklaması.");
+  await page.locator("#speechText").fill("VAYORA ile yeni fikirler keşfet.");
+  await page.locator("#speechGenerate").click();
+  await expect(page.locator("#speechResult audio")).toBeVisible();
+  await page.locator("#audioFile").setInputFiles({
+    name: "sample.wav",
+    mimeType: "audio/wav",
+    buffer: Buffer.from("UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=", "base64")
+  });
+  await page.locator("#audioTranscribe").click();
+  await expect(page.locator("#transcriptResult")).toContainText("Örnek ses dökümü.");
+
+  await page.locator('.side-link[data-page="games"]').click();
+  await page.locator('[data-game="memory"]').click();
+  await page.locator("#startGame").click();
+  await page.locator(".memory-card").nth(0).click();
+  await page.locator(".memory-card").nth(1).click();
+  await expect(page.locator("#memoryMoves")).toContainText("Hamle: 1");
+
+  await page.locator('[data-game="logic"]').click();
+  await page.locator("#startGame").click();
+  await page.locator('[data-logic="2"]').click();
+  await expect(page.locator("#logicFeedback")).toContainText("Doğru!");
+  await expect(pageErrors).toEqual([]);
 });
