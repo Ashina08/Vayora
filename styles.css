@@ -238,3 +238,7 @@ body.light{--bg:#eef1fa;--text:#171d33;--line:rgba(38,52,91,.15);color:var(--tex
  #page-home .feature-info>b{margin:4px 0 2px}
  #page-home .feature-info p{line-height:1.2}
 }
+
+@media(max-width:650px){
+ #page-home>.home-bottom-grid{margin-top:52px}
+}
