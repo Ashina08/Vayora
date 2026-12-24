@@ -47,6 +47,7 @@ test("welcome, navigation, knowledge, games and tools", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#welcome")).toBeVisible();
   await expect(page.locator(".hero-orb")).toBeVisible();
+  await expect(page.locator(".welcome-auth-card")).toBeVisible();
   await page.screenshot({ path: "test-results/vayora-welcome-desktop.png", fullPage: true });
   await page.locator("#guestButton").click();
   await expect(page.locator("#page-home")).toBeVisible();
