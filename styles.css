@@ -230,3 +230,11 @@ body.light{--bg:#eef1fa;--text:#171d33;--line:rgba(38,52,91,.15);color:var(--tex
  .app-footer>a{margin:0;justify-self:center;font-size:12px}
  .app-footer>#backTop{justify-self:end}
 }
+
+@media(max-width:650px){
+ #page-home .feature-card{height:130px;min-height:130px}
+ #page-home .feature-art{height:72px}
+ #page-home .feature-info{padding:7px 9px 9px}
+ #page-home .feature-info>b{margin:4px 0 2px}
+ #page-home .feature-info p{line-height:1.2}
+}
