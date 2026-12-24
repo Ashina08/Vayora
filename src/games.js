@@ -1,236 +1,264 @@
 
-const quizQuestions = [
-  {
-    question: "Güneş sistemindeki en büyük gezegen hangisidir?",
-    answers: ["Mars", "Jüpiter", "Venüs", "Merkür"],
-    correct: "Jüpiter"
-  },
-  {
-    question: "Suyun kimyasal formülü nedir?",
-    answers: ["CO2", "O2", "H2O", "NaCl"],
-    correct: "H2O"
-  },
-  {
-    question: "Türkiye Cumhuriyeti hangi yıl kurulmuştur?",
-    answers: ["1920", "1923", "1930", "1919"],
-    correct: "1923"
-  },
-  {
-    question: "Dünyanın en büyük okyanusu hangisidir?",
-    answers: ["Atlas", "Hint", "Arktik", "Pasifik"],
-    correct: "Pasifik"
-  },
-  {
-    question: "İnsan vücudunda kanı pompalayan organ hangisidir?",
-    answers: ["Akciğer", "Beyin", "Kalp", "Karaciğer"],
-    correct: "Kalp"
-  }
-];
-
 export function initGames() {
-  const page =
-    document.querySelector('[data-page="games"]') ||
-    document.querySelector("#games") ||
-    document.querySelector("#play");
+  const gameArea = document.querySelector("#gameArea");
+  const quizStart = document.querySelector("#quizStart");
+  const guessStart = document.querySelector("#guessStart");
+  const scoreLabel = document.querySelector("#scoreLabel");
 
-  if (!page) {
+  if (!gameArea || !quizStart || !guessStart) {
     console.warn("VAYORA: Oyun alanı bulunamadı.");
     return;
   }
 
   let score = 0;
-  let questionIndex = 0;
-  let currentGame = "menu";
   let secretNumber = 0;
   let attempts = 0;
 
-  const root = document.createElement("div");
-  root.id = "vayora-games-root";
-  root.style.cssText =
-    "width:100%;max-width:900px;margin:20px auto;padding:20px;box-sizing:border-box;color:inherit;";
+  const questions = [
+    {
+      question: "Güneş Sistemi'nin en büyük gezegeni hangisidir?",
+      answers: ["Mars", "Jüpiter", "Venüs", "Merkür"],
+      correct: "Jüpiter"
+    },
+    {
+      question: "Suyun kimyasal formülü nedir?",
+      answers: ["CO2", "O2", "H2O", "NaCl"],
+      correct: "H2O"
+    },
+    {
+      question: "Türkiye'nin başkenti neresidir?",
+      answers: ["İstanbul", "İzmir", "Ankara", "Bursa"],
+      correct: "Ankara"
+    },
+    {
+      question: "Bitkiler fotosentez sırasında hangi gazı kullanır?",
+      answers: ["Oksijen", "Karbondioksit", "Azot", "Hidrojen"],
+      correct: "Karbondioksit"
+    },
+    {
+      question: "Bir üçgenin iç açılarının toplamı kaç derecedir?",
+      answers: ["90", "180", "270", "360"],
+      correct: "180"
+    }
+  ];
 
-  page.appendChild(root);
+  const style = document.createElement("style");
 
-  function renderMenu() {
-    currentGame = "menu";
+  style.textContent = `
+    #gameArea {
+      margin-top: 20px;
+    }
 
-    root.innerHTML = `
-      <div style="text-align:center;padding:20px 0;">
-        <h2 style="font-size:28px;">VAYORA PLAY</h2>
-        <p>Discover. Think. Play.</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:25px;">
-          <button data-game="quiz" style="${cardStyle}">
-            <div style="font-size:38px;">🧠</div>
-            <h3>Bilgi Yarışması</h3>
-            <p>Bilgini test et ve puan kazan.</p>
-            <strong>OYNA →</strong>
-          </button>
-          <button data-game="guess" style="${cardStyle}">
-            <div style="font-size:38px;">🔢</div>
-            <h3>Sayı Tahmini</h3>
-            <p>Gizli sayıyı bulmaya çalış.</p>
-            <strong>OYNA →</strong>
-          </button>
-        </div>
+    #gameArea .game-box {
+      padding: 20px;
+      border-radius: 16px;
+      background: rgba(120, 110, 200, .08);
+      border: 1px solid rgba(140, 130, 200, .2);
+    }
+
+    #gameArea .game-box h3 {
+      margin-top: 0;
+    }
+
+    #gameArea .game-options {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    #gameArea button {
+      cursor: pointer;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(140, 130, 200, .3);
+      background: rgba(120, 110, 200, .12);
+      color: inherit;
+      font: inherit;
+    }
+
+    #gameArea button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    #gameArea .game-feedback {
+      margin-top: 16px;
+      font-weight: 600;
+    }
+
+    #gameArea input {
+      width: 100%;
+      max-width: 220px;
+      box-sizing: border-box;
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 9px;
+      border: 1px solid rgba(140, 130, 200, .3);
+      background: transparent;
+      color: inherit;
+      font: inherit;
+    }
+
+    #gameArea .game-close {
+      margin-top: 18px;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  function updateScore(points) {
+    score += points;
+
+    if (scoreLabel) {
+      scoreLabel.textContent = `Oyun puanı: ${score}`;
+    }
+  }
+
+  function showGame(html) {
+    gameArea.innerHTML = `
+      <div class="game-box">
+        ${html}
       </div>
     `;
+
+    gameArea.classList.remove("hidden");
+    gameArea.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest"
+    });
   }
 
-  const cardStyle =
-    "padding:24px;border:1px solid #7776;border-radius:18px;background:transparent;color:inherit;text-align:center;cursor:pointer;";
-
-  function renderQuiz() {
-    currentGame = "quiz";
-    score = 0;
-    questionIndex = 0;
-    showQuestion();
+  function closeGame() {
+    gameArea.classList.add("hidden");
+    gameArea.innerHTML = "";
   }
 
-  function showQuestion() {
-    const question = quizQuestions[questionIndex];
+  function startQuiz() {
+    let questionIndex = 0;
+    let correctAnswers = 0;
 
-    if (!question) {
-      root.innerHTML = `
-        <div style="text-align:center;padding:30px;">
-          <h2>Yarışma tamamlandı!</h2>
-          <p style="font-size:22px;">Puanın: ${score} / ${quizQuestions.length}</p>
-          <button data-action="restart" style="${buttonStyle}">Tekrar oyna</button>
-          <button data-action="menu" style="${buttonStyle}">Oyun menüsü</button>
-        </div>
-      `;
-      return;
-    }
+    function renderQuestion() {
+      if (questionIndex >= questions.length) {
+        updateScore(correctAnswers * 10);
 
-    root.innerHTML = `
-      <div style="padding:20px;">
-        <p>SORU ${questionIndex + 1} / ${quizQuestions.length}</p>
-        <h2 style="margin:20px 0;">${question.question}</h2>
-        <p>Puan: ${score}</p>
-        <div style="display:grid;gap:12px;">
-          ${question.answers.map(answer => `
-            <button data-answer="${answer}" style="${buttonStyle}">
-              ${answer}
-            </button>
-          `).join("")}
-        </div>
-        <p id="quizFeedback" aria-live="polite"></p>
-        <button data-action="menu" style="${buttonStyle}">Menüye dön</button>
-      </div>
-    `;
-  }
+        showGame(`
+          <h3>Oyun tamamlandı!</h3>
+          <p>${questions.length} sorudan ${correctAnswers} tanesini doğru cevapladın.</p>
+          <p>Kazandığın puan: ${correctAnswers * 10}</p>
+          <button id="restartQuiz">Tekrar oyna</button>
+          <button class="game-close" id="closeGame">Kapat</button>
+        `);
 
-  function startGuessGame() {
-    currentGame = "guess";
-    secretNumber = Math.floor(Math.random() * 100) + 1;
-    attempts = 0;
-
-    root.innerHTML = `
-      <div style="text-align:center;padding:25px;">
-        <h2>Sayı Tahmini</h2>
-        <p>1 ile 100 arasında bir sayı tuttum.</p>
-        <p>Bakalım bulabilecek misin?</p>
-        <input id="guessInput" type="number" min="1" max="100"
-          placeholder="Tahminini yaz"
-          style="padding:12px;border-radius:10px;max-width:220px;width:100%;font-size:17px;">
-        <div style="margin:15px;">
-          <button data-action="guess" style="${buttonStyle}">Tahmin et</button>
-        </div>
-        <p id="guessFeedback" aria-live="polite"></p>
-        <p id="guessAttempts">Deneme: 0</p>
-        <button data-action="new-guess" style="${buttonStyle}">Yeni sayı</button>
-        <button data-action="menu" style="${buttonStyle}">Menüye dön</button>
-      </div>
-    `;
-  }
-
-  const buttonStyle =
-    "padding:13px 18px;border:1px solid #8888;border-radius:12px;background:transparent;color:inherit;font-size:15px;cursor:pointer;";
-
-  root.addEventListener("click", (event) => {
-    const button = event.target.closest("button");
-    if (!button) return;
-
-    if (button.dataset.game === "quiz") {
-      renderQuiz();
-      return;
-    }
-
-    if (button.dataset.game === "guess") {
-      startGuessGame();
-      return;
-    }
-
-    if (button.dataset.answer && currentGame === "quiz") {
-      const feedback = root.querySelector("#quizFeedback");
-      const question = quizQuestions[questionIndex];
-
-      if (button.dataset.answer === question.correct) {
-        score++;
-        feedback.textContent = "Doğru cevap! +1 puan";
-      } else {
-        feedback.textContent = "Bu kez olmadı. Doğru cevap: " + question.correct;
-      }
-
-      root.querySelectorAll("[data-answer]").forEach(item => {
-        item.disabled = true;
-        item.style.opacity = "0.65";
-      });
-
-      questionIndex++;
-
-      const next = document.createElement("button");
-      next.textContent = "Sonraki soru";
-      next.style.cssText = buttonStyle;
-      next.dataset.action = "next";
-      root.querySelector("#quizFeedback").after(next);
-      return;
-    }
-
-    if (button.dataset.action === "next") {
-      showQuestion();
-      return;
-    }
-
-    if (button.dataset.action === "restart") {
-      renderQuiz();
-      return;
-    }
-
-    if (button.dataset.action === "guess") {
-      const input = root.querySelector("#guessInput");
-      const feedback = root.querySelector("#guessFeedback");
-      const value = Number(input.value);
-
-      if (!Number.isInteger(value) || value < 1 || value > 100) {
-        feedback.textContent = "Lütfen 1 ile 100 arasında bir tam sayı gir.";
+        document.querySelector("#restartQuiz").addEventListener("click", startQuiz);
+        document.querySelector("#closeGame").addEventListener("click", closeGame);
         return;
       }
 
-      attempts++;
-      root.querySelector("#guessAttempts").textContent =
-        "Deneme: " + attempts;
+      const question = questions[questionIndex];
 
-      if (value === secretNumber) {
-        feedback.textContent =
-          "Tebrikler! Sayıyı " + attempts + " denemede buldun!";
-      } else if (value < secretNumber) {
-        feedback.textContent = "Daha büyük bir sayı dene.";
-      } else {
-        feedback.textContent = "Daha küçük bir sayı dene.";
-      }
+      showGame(`
+        <p class="eyebrow">SORU ${questionIndex + 1} / ${questions.length}</p>
+        <h3>${question.question}</h3>
 
+        <div class="game-options">
+          ${question.answers.map((answer, index) => `
+            <button data-answer="${index}">${answer}</button>
+          `).join("")}
+        </div>
+
+        <p class="game-feedback" id="quizFeedback" aria-live="polite"></p>
+      `);
+
+      gameArea.querySelectorAll("[data-answer]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const selected = question.answers[Number(button.dataset.answer)];
+          const feedback = gameArea.querySelector("#quizFeedback");
+
+          gameArea.querySelectorAll("[data-answer]").forEach((item) => {
+            item.disabled = true;
+          });
+
+          if (selected === question.correct) {
+            correctAnswers++;
+            feedback.textContent = "Doğru cevap! +10 puan";
+          } else {
+            feedback.textContent = `Doğru cevap: ${question.correct}`;
+          }
+
+          const nextButton = document.createElement("button");
+          nextButton.textContent = "Sonraki soru";
+          nextButton.className = "game-close";
+
+          nextButton.addEventListener("click", () => {
+            questionIndex++;
+            renderQuestion();
+          });
+
+          gameArea.querySelector(".game-box").appendChild(nextButton);
+        });
+      });
+    }
+
+    renderQuestion();
+  }
+
+  function startGuessGame() {
+    secretNumber = Math.floor(Math.random() * 20) + 1;
+    attempts = 0;
+
+    showGame(`
+      <p class="eyebrow">SAYI TAHMİNİ</p>
+      <h3>1 ile 20 arasında bir sayı tuttum.</h3>
+      <p>Tahminini gir ve sonucu öğren.</p>
+
+      <input
+        type="number"
+        id="guessInput"
+        min="1"
+        max="20"
+        placeholder="Tahminin"
+      />
+
+      <button id="checkGuess">Tahmin et</button>
+
+      <p id="guessFeedback" class="game-feedback" aria-live="polite"></p>
+      <button id="restartGuess">Yeniden başlat</button>
+      <button class="game-close" id="closeGame">Kapat</button>
+    `);
+
+    document.querySelector("#checkGuess").addEventListener("click", checkGuess);
+    document.querySelector("#restartGuess").addEventListener("click", startGuessGame);
+    document.querySelector("#closeGame").addEventListener("click", closeGame);
+  }
+
+  function checkGuess() {
+    const input = document.querySelector("#guessInput");
+    const feedback = document.querySelector("#guessFeedback");
+    const value = Number(input.value);
+
+    if (
+      input.value.trim() === "" ||
+      !Number.isInteger(value) ||
+      value < 1 ||
+      value > 20
+    ) {
+      feedback.textContent = "1 ile 20 arasında tam sayı gir.";
       return;
     }
 
-    if (button.dataset.action === "new-guess") {
-      startGuessGame();
-      return;
-    }
+    attempts++;
 
-    if (button.dataset.action === "menu") {
-      renderMenu();
+    if (value === secretNumber) {
+      feedback.textContent = `Tebrikler! ${attempts} denemede buldun. +20 puan`;
+      updateScore(20);
+      document.querySelector("#checkGuess").disabled = true;
+    } else if (value < secretNumber) {
+      feedback.textContent = "Daha büyük bir sayı dene.";
+    } else {
+      feedback.textContent = "Daha küçük bir sayı dene.";
     }
-  });
+  }
 
-  renderMenu();
+  quizStart.addEventListener("click", startQuiz);
+  guessStart.addEventListener("click", startGuessGame);
 }
