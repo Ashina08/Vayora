@@ -110,3 +110,11 @@ body.light{--bg:#eef1fa;--text:#171d33;--line:rgba(38,52,91,.15);color:var(--tex
   linear-gradient(90deg,#090f23f4 0%,#0b1129bd 54%,#11163555 100%),
   url("https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1000&q=80") center/cover}
 }
+
+.article-sources{display:flex;flex-wrap:wrap;gap:8px 14px;margin:25px 0 12px;padding:16px;border:1px solid var(--line);border-radius:10px;background:#ffffff04}
+.article-sources b{flex-basis:100%;font-size:9px;letter-spacing:.5px;color:#d7c7ff;margin-bottom:3px}
+.article-sources a{font-size:9px;color:#94dff1;text-decoration:none}
+.article-sources a:hover{text-decoration:underline;color:#d4c1ff}
+.chat-history-item{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:1px solid transparent;border-radius:7px;background:transparent;padding:9px 8px;color:#8d9ab8;font-size:9px}
+.chat-history-item:hover{background:#ffffff08;color:#e3e8fb;border-color:var(--line)}
+.chat-history-item:focus-visible{outline:2px solid var(--cyan)}
