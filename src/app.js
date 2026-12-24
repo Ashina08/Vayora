@@ -92,6 +92,7 @@ async function ensureProviderSession(){
  return true;
 }
 async function ensureAIConsent(label){
+ await ensureProviderSession();
  if(state.aiConsent)return true;
  const accepted=window.confirm(label+" harici yapay zekâ servisi kullanır. Kullanım hesabının kredilerini tüketebilir. Sağlayıcının fiyat ve kullanım koşullarını kontrol ettiysen devam edebilirsin. Bu oturum için onaylıyor musun?");
  if(accepted)state.aiConsent=true;
@@ -132,6 +133,7 @@ $("#textInput").oninput=e=>{const v=e.target.value;const words=v.trim()?v.trim()
 function timerRender(){const m=Math.floor(state.timer/60),s=state.timer%60;$("#focusTimer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}$("#timerStart").onclick=()=>{if(state.timerId){clearInterval(state.timerId);state.timerId=null;$("#timerStart").textContent="Devam et";return}$("#timerStart").textContent="Duraklat";state.timerId=setInterval(()=>{state.timer=Math.max(0,state.timer-1);timerRender();if(!state.timer){clearInterval(state.timerId);state.timerId=null;$("#timerStart").textContent="Başlat";toast("Odak seansı tamamlandı.")}},1000)};$("#timerReset").onclick=()=>{clearInterval(state.timerId);state.timerId=null;state.timer=1500;timerRender();$("#timerStart").textContent="Başlat"};timerRender();
 checkIdentity();
 async function requireAIConsent(label){
+ await ensureProviderSession();
  return window.confirm(label+" işlemi harici yapay zekâ servisi kullanır ve hesabının kredilerini tüketebilir. Sağlayıcıdaki kullanım koşullarını ve olası maliyeti kontrol ettiysen devam edebilirsin. Devam edilsin mi?");
 }
 $("#visionAnalyze").onclick=async()=>{
