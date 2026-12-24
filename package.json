@@ -1,0 +1,12 @@
+{
+  "name": "vayora",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VAYORA — Beyond Curiosity",
+  "scripts": {
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1"
+  }
+}
