@@ -58,3 +58,29 @@ body:not(.app-on) .mobile-nav{display:none!important}
 }
 @media(max-width:420px){.mobile-brandbar{padding-inline:15px}.mobile-brand b{font-size:17px}.mobile-brand>span{font-size:45px}.dashboard-hero{min-height:555px}.hero-copy{max-width:83%}.hero-copy p{font-size:13px}.answers{gap:5px}.answers button{font-size:9px}.welcome-features small{display:none}}
 @media(prefers-reduced-motion:no-preference){.welcome-copy,.auth-card{animation:floatIn .8s cubic-bezier(.2,.7,.2,1) both}.auth-card{animation-delay:.13s}@keyframes floatIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}}
+
+/* VAYORA reference details */
+.quick-grid button:first-letter{font-size:32px;filter:drop-shadow(0 0 9px #986bff88)}
+.app-footer{display:flex;align-items:center;gap:20px;min-height:66px;padding:14px 24px}
+.footer-brand{display:flex;align-items:center;gap:10px;min-width:150px}
+.footer-brand>span{display:grid;place-items:center;width:38px;height:38px;border:1px solid #7656c9;border-radius:50%;font:28px Georgia;color:#c2a5ff;text-shadow:0 0 14px #a277ff}
+.footer-brand b{display:block;font:800 15px Manrope;letter-spacing:2px;color:#d8c5ff}
+.footer-brand small{display:block;font-size:9px;color:#aab8d7;margin-top:2px}
+.app-footer>i{height:36px;width:1px;background:rgba(145,164,224,.35)}
+.app-footer>strong{font-size:13px;font-weight:500;color:#c9d4ef;letter-spacing:.2px}
+.footer-up{margin-left:auto;display:grid;place-items:center;width:36px;height:36px;border:1px solid #7458c2;border-radius:50%;background:#10152c;color:#c9a9ff;font-size:19px}
+@media(max-width:760px){
+ #page-home>.quick-grid button:nth-child(1){order:2}
+ #page-home>.quick-grid button:nth-child(2){order:1}
+ #page-home>.quick-grid button:nth-child(3){order:3}
+ #page-home>.quick-grid button:nth-child(4){order:4}
+ .app-footer{gap:12px;padding:16px 15px;margin:0 0 88px;min-height:74px}
+ .footer-brand{min-width:0;gap:8px}
+ .footer-brand>span{width:34px;height:34px;font-size:24px}
+ .footer-brand b{font-size:13px}
+ .footer-brand small{font-size:8px}
+ .app-footer>i{height:34px}
+ .app-footer>strong{font-size:11px;line-height:1.4}
+ .footer-up{width:32px;height:32px;flex:0 0 32px;font-size:17px}
+}
+@media(max-width:390px){.app-footer{gap:8px}.footer-brand{gap:6px}.app-footer>strong{font-size:9px}}
