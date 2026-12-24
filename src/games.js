@@ -10,7 +10,7 @@ export function initGames() {
     return;
   }
 
-  let score = 0;
+  let score = Number(localStorage.getItem("vayora_score")) || 0;
   let secretNumber = 0;
   let attempts = 0;
 
@@ -45,19 +45,11 @@ export function initGames() {
   const style = document.createElement("style");
 
   style.textContent = `
-    #gameArea {
-      margin-top: 20px;
-    }
-
     #gameArea .game-box {
       padding: 20px;
       border-radius: 16px;
-      background: rgba(120, 110, 200, .08);
-      border: 1px solid rgba(140, 130, 200, .2);
-    }
-
-    #gameArea .game-box h3 {
-      margin-top: 0;
+      background: rgba(120,110,200,.08);
+      border: 1px solid rgba(140,130,200,.2);
     }
 
     #gameArea .game-options {
@@ -70,8 +62,8 @@ export function initGames() {
       cursor: pointer;
       padding: 12px 16px;
       border-radius: 10px;
-      border: 1px solid rgba(140, 130, 200, .3);
-      background: rgba(120, 110, 200, .12);
+      border: 1px solid rgba(140,130,200,.3);
+      background: rgba(120,110,200,.12);
       color: inherit;
       font: inherit;
     }
@@ -93,7 +85,7 @@ export function initGames() {
       padding: 12px;
       margin: 12px 0;
       border-radius: 9px;
-      border: 1px solid rgba(140, 130, 200, .3);
+      border: 1px solid rgba(140,130,200,.3);
       background: transparent;
       color: inherit;
       font: inherit;
@@ -108,24 +100,20 @@ export function initGames() {
 
   function updateScore(points) {
     score += points;
+    localStorage.setItem("vayora_score", String(score));
 
     if (scoreLabel) {
       scoreLabel.textContent = `Oyun puanı: ${score}`;
     }
   }
 
-  function showGame(html) {
-    gameArea.innerHTML = `
-      <div class="game-box">
-        ${html}
-      </div>
-    `;
+  if (scoreLabel) {
+    scoreLabel.textContent = `Oyun puanı: ${score}`;
+  }
 
+  function showGame(html) {
+    gameArea.innerHTML = `<div class="game-box">${html}</div>`;
     gameArea.classList.remove("hidden");
-    gameArea.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest"
-    });
   }
 
   function closeGame() {
@@ -146,11 +134,11 @@ export function initGames() {
           <p>${questions.length} sorudan ${correctAnswers} tanesini doğru cevapladın.</p>
           <p>Kazandığın puan: ${correctAnswers * 10}</p>
           <button id="restartQuiz">Tekrar oyna</button>
-          <button class="game-close" id="closeGame">Kapat</button>
+          <button id="closeGame">Kapat</button>
         `);
 
-        document.querySelector("#restartQuiz").addEventListener("click", startQuiz);
-        document.querySelector("#closeGame").addEventListener("click", closeGame);
+        gameArea.querySelector("#restartQuiz").addEventListener("click", startQuiz);
+        gameArea.querySelector("#closeGame").addEventListener("click", closeGame);
         return;
       }
 
@@ -159,14 +147,12 @@ export function initGames() {
       showGame(`
         <p class="eyebrow">SORU ${questionIndex + 1} / ${questions.length}</p>
         <h3>${question.question}</h3>
-
         <div class="game-options">
-          ${question.answers.map((answer, index) => `
-            <button data-answer="${index}">${answer}</button>
-          `).join("")}
+          ${question.answers.map((answer, index) =>
+            `<button data-answer="${index}">${answer}</button>`
+          ).join("")}
         </div>
-
-        <p class="game-feedback" id="quizFeedback" aria-live="polite"></p>
+        <p id="quizFeedback" class="game-feedback" aria-live="polite"></p>
       `);
 
       gameArea.querySelectorAll("[data-answer]").forEach((button) => {
@@ -187,7 +173,6 @@ export function initGames() {
 
           const nextButton = document.createElement("button");
           nextButton.textContent = "Sonraki soru";
-          nextButton.className = "game-close";
 
           nextButton.addEventListener("click", () => {
             questionIndex++;
@@ -210,30 +195,23 @@ export function initGames() {
       <p class="eyebrow">SAYI TAHMİNİ</p>
       <h3>1 ile 20 arasında bir sayı tuttum.</h3>
       <p>Tahminini gir ve sonucu öğren.</p>
-
-      <input
-        type="number"
-        id="guessInput"
-        min="1"
-        max="20"
-        placeholder="Tahminin"
-      />
-
+      <input type="number" id="guessInput" min="1" max="20" placeholder="Tahminin">
       <button id="checkGuess">Tahmin et</button>
-
       <p id="guessFeedback" class="game-feedback" aria-live="polite"></p>
       <button id="restartGuess">Yeniden başlat</button>
-      <button class="game-close" id="closeGame">Kapat</button>
+      <button id="closeGame">Kapat</button>
     `);
 
-    document.querySelector("#checkGuess").addEventListener("click", checkGuess);
-    document.querySelector("#restartGuess").addEventListener("click", startGuessGame);
-    document.querySelector("#closeGame").addEventListener("click", closeGame);
+    gameArea.querySelector("#checkGuess").addEventListener("click", checkGuess);
+    gameArea.querySelector("#restartGuess").addEventListener("click", startGuessGame);
+    gameArea.querySelector("#closeGame").addEventListener("click", closeGame);
   }
 
   function checkGuess() {
-    const input = document.querySelector("#guessInput");
-    const feedback = document.querySelector("#guessFeedback");
+    const input = gameArea.querySelector("#guessInput");
+    const feedback = gameArea.querySelector("#guessFeedback");
+    const checkButton = gameArea.querySelector("#checkGuess");
+
     const value = Number(input.value);
 
     if (
@@ -251,7 +229,7 @@ export function initGames() {
     if (value === secretNumber) {
       feedback.textContent = `Tebrikler! ${attempts} denemede buldun. +20 puan`;
       updateScore(20);
-      document.querySelector("#checkGuess").disabled = true;
+      checkButton.disabled = true;
     } else if (value < secretNumber) {
       feedback.textContent = "Daha büyük bir sayı dene.";
     } else {
