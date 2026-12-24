@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "VAYORA — Beyond Curiosity",
+  "short_name": "VAYORA",
+  "description": "Keşfet, öğren ve üret. Merakın için yaratıcı bir evren.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070916",
+  "theme_color": "#070916",
+  "categories": ["education", "productivity", "entertainment"],
+  "icons": [
+    {
+      "src": "./assets/vayora-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
