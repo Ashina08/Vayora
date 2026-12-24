@@ -47,12 +47,10 @@
     <section id="dashboard" class="hidden">
 
       <header class="topbar">
-        <div class="brand small">
-          <span class="brand-mark">V</span>
-          <span>VAYORA</span>
-        </div>
-
+        <div class="topbar-breadcrumb"><span>VAYORA</span><i>/</i><b>Ana Sayfa</b></div>
         <div class="top-actions">
+          <button class="language-chip" type="button">🇹🇷 <span>TR</span>⌄</button>
+          <button class="icon-button notification-button" type="button" aria-label="Bildirimler">♧<i></i></button>
           <span class="user-label" id="userLabel">Misafir</span>
           <button id="themeBtn" class="icon-button" aria-label="Tema değiştir">◐</button>
         </div>
@@ -62,31 +60,23 @@
 
         <!-- DESKTOP SIDEBAR -->
         <aside class="sidebar">
-          <p class="eyebrow">WORKSPACE</p>
-
-          <button class="nav active" data-page="home">
-            <span class="nav-icon">⌂</span><span>Ana sayfa</span>
-          </button>
-          <button class="nav" data-page="games">
-            <span class="nav-icon">▦</span><span>Oyunlar</span>
-          </button>
-          <button class="nav" data-page="encyclopedia">
-            <span class="nav-icon">◈</span><span>Ansiklopedi</span>
-          </button>
-          <button class="nav" data-page="tools">
-            <span class="nav-icon">⌘</span><span>Araçlar</span>
-          </button>
-          <button class="nav" data-page="ai">
-            <span class="nav-icon">✧</span><span>VAYORA AI</span>
-          </button>
-          <button class="nav" data-page="profile">
-            <span class="nav-icon">◎</span><span>Profilim</span>
-          </button>
-
-          <div class="sidebar-bottom">
-            <div class="sidebar-decoration">V</div>
-            <span>BEYOND CURIOSITY</span>
+          <div class="sidebar-brand">
+            <span class="sidebar-logo">V</span>
+            <b>VAYORA</b>
+            <small>BEYOND CURIOSITY</small>
           </div>
+          <p class="eyebrow sidebar-label">KEŞİF ALANI</p>
+          <button class="nav active" data-page="home"><span class="nav-icon">⌂</span><span>Ana Sayfa</span></button>
+          <button class="nav" data-page="encyclopedia"><span class="nav-icon">◈</span><span>Keşfet</span></button>
+          <button class="nav" data-page="games"><span class="nav-icon">▦</span><span>Oyun Merkezi</span></button>
+          <button class="nav" data-page="tools"><span class="nav-icon">⌘</span><span>Araçlar</span></button>
+          <button class="nav" data-page="ai"><span class="nav-icon">✧</span><span>VAYORA AI</span></button>
+          <div class="sidebar-divider"></div>
+          <button class="nav" data-page="profile"><span class="nav-icon">◎</span><span>Profilim</span></button>
+          <button class="nav" data-page="profile"><span class="nav-icon">♧</span><span>Kaydedilenler</span></button>
+          <div class="sidebar-spacer"></div>
+          <div class="premium-card"><span>♛</span><b>VAYORA Premium</b><small>Daha fazlasını keşfet.</small><button type="button" data-goto="profile">Hemen Yükselt →</button></div>
+          <div class="sidebar-profile"><span class="profile-mini">V</span><div><b>Guest Explorer</b><small>Keşifçi Üye</small></div><button type="button" data-goto="profile">⚙</button></div>
         </aside>
 
         <!-- MAIN CONTENT -->
@@ -94,128 +84,40 @@
 
           <!-- HOME -->
           <div id="page-home" class="page">
-
             <div class="home-heading">
-              <div>
-                <p class="eyebrow">KEŞİF MERKEZİ</p>
-                <h2>Merhaba, keşfe hazır mısın?</h2>
-                <p class="muted">Bugün yeni bir şey öğrenmek için güzel bir gün.</p>
-              </div>
-              <div class="heading-decoration">✧</div>
+              <div><h2>Tekrar hoş geldin.</h2><p class="muted">Bugün yeni bir şey keşfetmeye hazır mısın?</p></div>
             </div>
-
-            <!-- HERO -->
-            <section class="hero-card">
+            <section class="hero-card reference-hero">
               <div class="hero-content">
-                <p class="eyebrow">WELCOME TO VAYORA</p>
-                <h3>Merak ettiğin her şey, tek bir evrende.</h3>
-                <p class="muted">
-                  Bilgini geliştir, yeni dünyalar keşfet ve eğlenceli
-                  deneyimlerle kendini geliştir.
-                </p>
-                <button class="primary" data-goto="encyclopedia">
-                  Keşfetmeye başla <span>↗</span>
-                </button>
+                <p class="eyebrow">VAYORA DENEYİMİ</p>
+                <h3>Merak ettiğin her şeyin<br><span>ötesine geç.</span></h3>
+                <p class="muted">Bilgiyi keşfet, zihnini zorla, yeni dünyaların kapısını arala.</p>
+                <div class="hero-actions">
+                  <button class="primary" data-goto="encyclopedia">▷ &nbsp; Keşfetmeye başla <span>→</span></button>
+                  <button class="secondary" data-goto="ai">✧ &nbsp; VAYORA AI</button>
+                </div>
               </div>
-
-              <div class="hero-visual">
-                <div class="hero-orbit orbit-one"></div>
-                <div class="hero-orbit orbit-two"></div>
-                <div class="hero-symbol">V</div>
-                <div class="hero-glow"></div>
-              </div>
+              <div class="hero-visual reference-orb" aria-hidden="true"></div>
+              <div class="hero-pagination"><i class="selected"></i><i></i><i></i><i></i></div>
             </section>
-
-            <!-- DAILY DISCOVERY -->
-            <div class="section-heading">
-              <div>
-                <p class="eyebrow">HER GÜN YENİ BİR ŞEY</p>
-                <h3>Günün keşfi</h3>
-              </div>
-              <span class="section-mark">01 / DISCOVER</span>
-            </div>
-
-            <section class="daily-grid">
+            <section class="daily-grid reference-daily">
               <article class="daily-card discovery-card">
-                <div class="daily-card-top">
-                  <span class="daily-icon">✧</span>
-                  <span class="tag">BİLİM</span>
-                </div>
-                <h3>Evrenin ne kadarı hâlâ bilinmiyor?</h3>
-                <p>
-                  Gözlemleyebildiğimiz evren, kozmosun tamamını anlamamız
-                  için yalnızca başlangıç noktası.
-                </p>
-                <button class="text-button" data-goto="encyclopedia">
-                  Keşfet <span>→</span>
-                </button>
+                <div class="daily-card-top"><span class="daily-icon">✧</span><b>GÜNÜN KEŞFİ</b><button class="text-button" data-goto="encyclopedia">Detayları Gör →</button></div>
+                <div class="discovery-content"><div class="discovery-art" aria-hidden="true"><span>✦</span></div><div><h3>Tarihin Gizemli Sayfaları</h3><p>Geçmişin izlerini sür, tarihin en büyük sırlarını keşfet.</p></div></div>
               </article>
-
               <article class="daily-card question-card">
-                <div class="daily-card-top">
-                  <span class="daily-icon">?</span>
-                  <span class="tag">GÜNÜN SORUSU</span>
-                </div>
-                <h3>Bir atomun büyük bölümü neden boşluktur?</h3>
-                <p>
-                  Maddenin temel yapısını anlamak için küçük bir bilim
-                  yolculuğuna çık.
-                </p>
-                <button class="text-button" data-goto="encyclopedia">
-                  Cevabı öğren <span>→</span>
-                </button>
+                <div class="daily-card-top"><span class="daily-icon">?</span><b>GÜNÜN SORUSU · 01</b><button class="text-button" data-goto="encyclopedia">Cevapla →</button></div>
+                <h3>Güneş Sistemi'ndeki en büyük gezegen hangisidir?</h3>
+                <div class="answer-options"><button data-goto="encyclopedia">Satürn</button><button data-goto="encyclopedia">Jüpiter</button><button data-goto="encyclopedia">Neptün</button></div>
               </article>
             </section>
-
-            <!-- QUICK ACCESS -->
-            <div class="section-heading">
-              <div>
-                <p class="eyebrow">VAYORA EVRENİ</p>
-                <h3>Keşfetmeye devam et</h3>
-              </div>
-              <span class="section-mark">02 / EXPLORE</span>
-            </div>
-
-            <section class="card-grid">
-
-              <button class="feature-card" data-goto="games">
-                <span class="feature-icon">▦</span>
-                <span class="feature-label">PLAY & THINK</span>
-                <b>Oyun merkezi</b>
-                <small>Zihnini zorla, eğlenerek öğren.</small>
-                <span class="feature-arrow">↗</span>
-              </button>
-
-              <button class="feature-card" data-goto="encyclopedia">
-                <span class="feature-icon">◈</span>
-                <span class="feature-label">KNOWLEDGE</span>
-                <b>Ansiklopedi</b>
-                <small>Bilgi evreninde yeni konular keşfet.</small>
-                <span class="feature-arrow">↗</span>
-              </button>
-
-              <button class="feature-card" data-goto="tools">
-                <span class="feature-icon">⌘</span>
-                <span class="feature-label">SMART TOOLS</span>
-                <b>Araçlar</b>
-                <small>Günlük işlerini kolaylaştır.</small>
-                <span class="feature-arrow">↗</span>
-              </button>
-
-              <button class="feature-card" data-goto="ai">
-                <span class="feature-icon">✧</span>
-                <span class="feature-label">ARTIFICIAL INTELLIGENCE</span>
-                <b>VAYORA AI</b>
-                <small>Akıllı rehberinle yeni şeyler keşfet.</small>
-                <span class="feature-arrow">↗</span>
-              </button>
-
+            <section class="card-grid reference-features">
+              <button class="feature-card" data-goto="games"><span class="feature-icon">▦</span><b>Oyun Merkezi</b><small>Zekânı sınayacak oyunlar</small><span class="feature-arrow">→</span></button>
+              <button class="feature-card" data-goto="encyclopedia"><span class="feature-icon">◈</span><b>Bilgi & Keşif</b><small>Sonsuz bilgi dünyası</small><span class="feature-arrow">→</span></button>
+              <button class="feature-card" data-goto="tools"><span class="feature-icon">⌘</span><b>Akıllı Araçlar</b><small>Hayatını kolaylaştır</small><span class="feature-arrow">→</span></button>
+              <button class="feature-card" data-goto="ai"><span class="feature-icon">✧</span><b>VAYORA AI</b><small>Sorularına akıllı yanıtlar</small><span class="feature-arrow">→</span></button>
             </section>
-
-            <footer class="home-footer">
-              <span>VAYORA</span>
-              <span>BEYOND CURIOSITY.</span>
-            </footer>
+            <footer class="home-footer"><span>VAYORA · BEYOND CURIOSITY</span><span>Discover more. Think further.</span></footer>
           </div>
 
           <!-- GAMES -->
