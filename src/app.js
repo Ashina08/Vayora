@@ -1,93 +1,22 @@
-
-import { initNavigation } from "./navigation.js";
-import { initGames } from "./games.js";
-import { initEncyclopedia } from "./encyclopedia.js";
-import { initTools } from "./tools.js";
-
-const welcome = document.querySelector("#welcome");
-const dashboard = document.querySelector("#dashboard");
-const modal = document.querySelector("#modal");
-
-const showModal = (title, message) => {
-  const modalTitle = document.querySelector("#modalTitle");
-  const modalText = document.querySelector("#modalText");
-
-  if (!modal || !modalTitle || !modalText) return;
-
-  modalTitle.textContent = title;
-  modalText.textContent = message;
-  modal.classList.remove("hidden");
-};
-
-const closeModal = () => {
-  modal?.classList.add("hidden");
-};
-
-// Misafir oturumunu aç
-const openDashboard = () => {
-  if (!welcome || !dashboard) return;
-
-  welcome.classList.add("hidden");
-  dashboard.classList.remove("hidden");
-};
-
-const guestBtn = document.querySelector("#guestBtn");
-
-guestBtn?.addEventListener("click", () => {
-  sessionStorage.setItem("vayora_guest", "true");
-  openDashboard();
-});
-
-// Önceki misafir oturumunu kontrol et
-if (sessionStorage.getItem("vayora_guest") === "true") {
-  openDashboard();
-}
-
-// Giriş
-document.querySelector("#loginBtn")?.addEventListener("click", () => {
-  showModal(
-    "Giriş sistemi hazırlanıyor",
-    "Gerçek giriş için güvenli Supabase Auth bağlantısı kurulacak. Bu düğme henüz oturum açmaz."
-  );
-});
-
-// Üyelik
-document.querySelector("#registerBtn")?.addEventListener("click", () => {
-  showModal(
-    "Üyelik sistemi hazırlanıyor",
-    "Ücretsiz hesap oluşturma sistemi sonraki aşamada etkinleşecek."
-  );
-});
-
-// Modal kontrolleri
-document.querySelector("#closeModal")?.addEventListener("click", closeModal);
-document.querySelector("#modalOk")?.addEventListener("click", closeModal);
-
-modal?.addEventListener("click", (event) => {
-  if (event.target === modal) closeModal();
-});
-
-// Tema sistemi
-const themeBtn = document.querySelector("#themeBtn");
-
-const savedTheme = localStorage.getItem("vayora_theme");
-
-if (savedTheme === "light") {
-  document.body.classList.add("light");
-}
-
-themeBtn?.addEventListener("click", () => {
-  document.body.classList.toggle("light");
-
-  const currentTheme = document.body.classList.contains("light")
-    ? "light"
-    : "dark";
-
-  localStorage.setItem("vayora_theme", currentTheme);
-});
-
-// Uygulama modüllerini başlat
-initNavigation();
-initGames();
-initEncyclopedia();
-initTools();
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const state={score:+localStorage.vayora_score||0,played:+localStorage.vayora_played||0,name:localStorage.vayora_name||"Gezgin",game:"quiz",qi:0,points:0,guess:0};
+const articles=[{id:"history",cat:"Tarih",icon:"🏛",title:"Tarihin Gizemli Sayfaları",desc:"Geçmişin izlerini sür, uygarlıkların bıraktığı izleri keşfet.",body:"Tarih, yalnızca geçmişte yaşanan olayların sıralanması değildir; toplumların nasıl düşündüğünü, nasıl yaşadığını ve bugünü nasıl şekillendirdiğini anlamanın yoludur. Arkeolojik buluntular, yazılı belgeler ve sözlü anlatılar bir araya geldiğinde kayıp uygarlıkların gündelik hayatına dair şaşırtıcı ayrıntılar ortaya çıkar."},{id:"space",cat:"Uzay",icon:"🪐",title:"Jüpiter'in Dev Fırtınası",desc:"Gaz devinin atmosferindeki Büyük Kırmızı Leke'yi tanı.",body:"Jüpiter'in Büyük Kırmızı Lekesi, gezegenin atmosferinde bulunan dev bir fırtınadır. Dünya'dan çok daha büyük ölçekte olan bu atmosfer olayı yüzyıllardır gözlemleniyor."},{id:"atoms",cat:"Bilim",icon:"⚛",title:"Atomun İçindeki Dünya",desc:"Maddenin temel yapı taşlarının gizemli dünyasına yolculuk.",body:"Atomlar maddenin temel yapı taşlarıdır. Merkezde proton ve nötronlardan oluşan çekirdek, çevresinde elektronların bulunma olasılığını tanımlayan orbitaller yer alır."},{id:"ai",cat:"Teknoloji",icon:"✧",title:"Yapay Zekâ Nasıl Öğrenir?",desc:"Verilerden örüntü çıkaran sistemlerin çalışma mantığı.",body:"Makine öğrenmesi sistemleri örnek verilerdeki örüntüleri matematiksel yöntemlerle öğrenir. Eğitim sürecinde tahmin hatası azaltılır ve model yeni girdiler hakkında tahmin üretebilir."},{id:"ocean",cat:"Bilim",icon:"🌊",title:"Okyanusların Derinlikleri",desc:"Gezegenimizin hâlâ keşfedilmeyi bekleyen büyük alanları.",body:"Okyanusların derin bölgeleri yüksek basınç, düşük sıcaklık ve ışığın yokluğu gibi zorlu koşullara sahiptir. Buna rağmen burada yaşayan canlılar çevrelerine olağanüstü uyum sağlar."},{id:"stars",cat:"Uzay",icon:"🌌",title:"Yıldızlar Nasıl Doğar?",desc:"Gaz ve toz bulutlarından yıldız oluşumuna kısa bir bakış.",body:"Yıldızlar, uzaydaki yoğun gaz ve toz bulutlarının kütleçekim etkisiyle büzülmesi sonucunda oluşur. Merkezde nükleer füzyon başlayınca yıldız enerji üretir."}];
+function toast(t){let e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2300)}
+function openApp(page="home"){ $("#welcome").classList.add("hidden");$("#app").classList.remove("hidden");navigate(page);update();window.scrollTo(0,0)}
+function navigate(page){if(!$("#page-"+page))page="home";$$(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+page));$$("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));$("#crumb").textContent=({home:"Ana Sayfa",discover:"Keşfet",games:"Oyun Merkezi",encyclopedia:"Bilgi & Keşif",tools:"Akıllı Araçlar",ai:"VAYORA AI",profile:"Profilim",saved:"Kaydedilenler"})[page];if(page==="encyclopedia")renderArticles()}
+function update(){["score","profileScore"].forEach(id=>{if($("#"+id))$("#"+id).textContent=state.score});["played","profilePlayed"].forEach(id=>{if($("#"+id))$("#"+id).textContent=state.played});["userName","profileName"].forEach(id=>{if($("#"+id))$("#"+id).textContent=state.name});localStorage.vayora_score=state.score;localStorage.vayora_played=state.played;localStorage.vayora_name=state.name}
+function login(){if(!$("#email").value.trim()||!$("#password").value){toast("E-posta ve şifreni gir.");return}state.name=$("#email").value.split("@")[0]||"Gezgin";openApp();toast("Demo giriş başarılı. Hoş geldin!")}
+$("#exploreButton").onclick=()=>openApp();$("#guestButton").onclick=()=>openApp();$("#loginButton").onclick=login;$("#registerButton").onclick=()=>toast("Hesap oluşturma yakında aktif olacak.");$("#forgotPassword").onclick=()=>toast("Şifre yenileme özelliği yakında.");$("#tourButton").onclick=()=>toast("Tanıtım videosu yakında.");$("#showPassword").onclick=()=>$("#password").type=$("#password").type==="password"?"text":"password";
+$("#welcomeTheme").onclick=$("#appTheme").onclick=()=>{document.body.classList.toggle("light");localStorage.vayora_theme=document.body.classList.contains("light")?"light":"dark"};if(localStorage.vayora_theme==="light")document.body.classList.add("light");$("#languageButton").onclick=()=>toast("Dil seçenekleri yakında.");$("#notifications").onclick=()=>toast("Yeni bildirimin yok.");$("#premiumButton").onclick=()=>toast("Premium yakında.");$("#profileShortcut").onclick=()=>navigate("profile");$("#editName").onclick=()=>{let n=prompt("Profil ismin:",state.name);if(n&&n.trim()){state.name=n.trim();update()}};
+document.addEventListener("click",e=>{let p=e.target.closest("[data-page]");if(p)navigate(p.dataset.page);let o=e.target.closest("[data-open]");if(o)openApp(o.dataset.open);let a=e.target.closest("[data-article]");if(a){navigate("encyclopedia");showArticle(a.dataset.article)}});
+$$("[data-answer]").forEach(b=>b.onclick=()=>{$$("[data-answer]").forEach(x=>x.classList.remove("chosen"));b.classList.add("chosen");let ok=b.dataset.answer==="Jüpiter";$("#answerFeedback").textContent=ok?"✓ Doğru cevap! Jüpiter, Güneş Sistemi'nin en büyük gezegenidir.":"✕ Doğru cevap Jüpiter.";if(ok){state.score+=10;update()}});
+function renderArticles(filter="Tümü",q=""){let grid=$("#articleGrid");grid.innerHTML="";articles.filter(a=>(filter==="Tümü"||a.cat===filter)&&(a.title+" "+a.desc).toLocaleLowerCase("tr").includes(q.toLocaleLowerCase("tr"))).forEach(a=>{let el=document.createElement("article");el.className="article-card";el.innerHTML="<i>"+a.icon+"</i><small>"+a.cat.toUpperCase()+"</small><h3>"+a.title+"</h3><p>"+a.desc+"</p><button data-read='"+a.id+"'>Devamını oku →</button>";grid.append(el)});$$("[data-read]").forEach(b=>b.onclick=()=>showArticle(b.dataset.read))}
+function showArticle(id){let a=articles.find(x=>x.id===id);if(!a)return;$("#articleGrid").classList.add("hidden");$("#articleDetail").classList.remove("hidden");$("#detailCategory").textContent=a.cat;$("#detailTitle").textContent=a.title;$("#detailBody").textContent=a.body}
+$("#backArticles").onclick=()=>{$("#articleGrid").classList.remove("hidden");$("#articleDetail").classList.add("hidden")};$("#articleSearch").oninput=e=>renderArticles($(".filters .selected").dataset.filter,e.target.value);$$("[data-filter]").forEach(b=>b.onclick=()=>{$$("[data-filter]").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");renderArticles(b.dataset.filter,$("#articleSearch").value)});
+$("#cmInput").oninput=e=>{let n=Number(e.target.value);$("#convertResult").textContent=e.target.value===""?"Sonuçlar burada görünecek.":(n/100)+" m　·　"+(n/100000)+" km　·　"+(n*10)+" mm"};function percent(){let a=$("#percentBase").value,b=$("#percentRate").value;$("#percentResult").textContent=a===""||b===""?"Sonuç burada görünecek.":(Number(a)*Number(b)/100)+""}$("#percentBase").oninput=percent;$("#percentRate").oninput=percent;$("#textCounter").oninput=e=>{let v=e.target.value;$("#textResult").textContent=(v.trim()?v.trim().split(/\s+/).length:0)+" kelime · "+v.length+" karakter"};
+const quiz=[{q:"Güneş Sistemi'nin en büyük gezegeni hangisidir?",o:["Mars","Jüpiter","Venüs"],a:1},{q:"Suyun kimyasal formülü nedir?",o:["CO₂","O₂","H₂O"],a:2},{q:"Dünya'nın doğal uydusu hangisidir?",o:["Ay","Titan","Europa"],a:0},{q:"Bitkiler fotosentezde hangi gazı kullanır?",o:["Azot","Karbondioksit","Helyum"],a:1}];
+$$("[data-game]").forEach(b=>b.onclick=()=>{$$("[data-game]").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");state.game=b.dataset.game;gameIntro()});function gameIntro(){$("#gameStage").innerHTML="<span>✧</span><h2>"+(state.game==="quiz"?"Bilgini test etmeye hazır mısın?":"Aklımdaki sayıyı bulabilir misin?")+"</h2><p>Mini oyun başlasın.</p><button class='btn primary' id='startGame'>Oyuna Başla →</button>";$("#startGame").onclick=startGame}
+function startGame(){if(state.game==="guess"){state.guess=Math.floor(Math.random()*20)+1;$("#gameStage").innerHTML="<h2>1 ile 20 arasında bir sayı tuttum.</h2><input id='guessInput' type='number' placeholder='Tahminin'><button class='btn primary' id='guessCheck'>Tahmin et</button><p id='guessHint'></p>";$("#guessCheck").onclick=()=>{let n=+$("#guessInput").value;$("#guessHint").textContent=n===state.guess?"Bildin! +20 puan":n<state.guess?"Daha büyük bir sayı dene.":"Daha küçük bir sayı dene.";if(n===state.guess)finish(20)};return}state.qi=0;state.points=0;question()}
+function question(){let q=quiz[state.qi];$("#gameStage").innerHTML="<small>SORU "+(state.qi+1)+" / "+quiz.length+"</small><h2>"+q.q+"</h2><div class='answers'>"+q.o.map((x,i)=>"<button data-opt='"+i+"'>"+x+"</button>").join("")+"</div><p id='feedback'></p>";$$("[data-opt]").forEach(b=>b.onclick=()=>{let ok=+b.dataset.opt===q.a;if(ok)state.points+=10;$("#feedback").textContent=ok?"Doğru!":"Doğru cevap: "+q.o[q.a];$$("[data-opt]").forEach(x=>x.disabled=true);let n=document.createElement("button");n.className="btn primary";n.textContent=state.qi===quiz.length-1?"Bitir":"Sonraki soru →";n.onclick=()=>{state.qi++;state.qi<quiz.length?question():finish(state.points)};$("#gameStage").append(n)})}
+function finish(points){state.score+=points;state.played++;update();$("#gameStage").insertAdjacentHTML("beforeend","<p>Oyun tamamlandı! +"+points+" puan</p><button class='btn primary' id='again'>Tekrar oyna</button>");$("#again").onclick=gameIntro}
+$("#chatForm").onsubmit=e=>{e.preventDefault();chat()};function chat(v){let s=(v||$("#chatInput").value).trim();if(!s)return;let log=$("#chatLog"),u=document.createElement("p");u.className="user-message";u.textContent=s;log.append(u);$("#chatInput").value="";let low=s.toLocaleLowerCase("tr"),answer=low.includes("bilmece")?"Bir odada dört köşe var. Her köşede bir kedi ve her kedinin karşısında üç kedi var. Kaç kedi vardır?":low.includes("uzay")||low.includes("gezegen")?"Jüpiter Güneş Sistemi'nin en büyük gezegenidir. Büyük Kırmızı Lekesi dev bir atmosfer fırtınasıdır.":low.includes("öğren")||low.includes("bilgi")?"Bugünün mini keşfi: Ahtapotların üç kalbi vardır. İki kalp solungaçlara, biri vücudun geri kalanına kan pompalar.":"Bu demo sürümünde sana keşif başlıkları, mini bilgiler ve oyunlar konusunda yardımcı olabilirim. Daha kapsamlı yanıtlar için VAYORA AI ileride gerçek bir yapay zekâ servisine bağlanacak.";let bot=document.createElement("p");bot.className="bot-message";bot.textContent=answer;log.append(bot);log.scrollTop=log.scrollHeight}$$(".suggestions button").forEach(b=>b.onclick=()=>chat(b.textContent));
