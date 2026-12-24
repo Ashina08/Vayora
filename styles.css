@@ -284,3 +284,7 @@ body.light{--bg:#eef1fa;--text:#171d33;--line:rgba(38,52,91,.15);color:var(--tex
  .mobile-nav button.active{border:1px solid rgba(174,147,255,.16)}
 }
 @media(max-width:360px){.mobile-nav button small{font-size:5.8px}.mobile-nav button span{font-size:14px}}
+
+
+/* VAYORA video verification widget: invisible but mounted for Turnstile */
+.turnstile-host{position:fixed!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;z-index:-1!important}
