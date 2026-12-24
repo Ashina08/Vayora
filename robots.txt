@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ashina08.github.io/Vayora/sitemap.xml
