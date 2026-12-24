@@ -188,3 +188,9 @@ body.light{--bg:#eef1fa;--text:#171d33;--line:rgba(38,52,91,.15);color:var(--tex
  body.menu-open:after{content:"";position:fixed;inset:0;z-index:9;background:rgba(1,3,12,.66);backdrop-filter:blur(3px)}
  .sidebar{z-index:10}
 }
+
+.sidebar-close{display:none}
+@media(max-width:650px){
+ .sidebar-close{display:grid;place-items:center;position:absolute;top:24px;right:16px;width:31px;height:31px;border:1px solid var(--line);border-radius:8px;background:#ffffff08;color:#c7b6ff;font-size:20px;line-height:1}
+ .side-brand{padding-right:42px}
+}
