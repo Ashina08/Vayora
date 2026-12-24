@@ -50,6 +50,8 @@ test("welcome, navigation, knowledge, games and tools", async ({ page }) => {
   await page.screenshot({ path: "test-results/vayora-welcome-desktop.png", fullPage: true });
   await page.locator("#guestButton").click();
   await expect(page.locator("#page-home")).toBeVisible();
+  await page.waitForTimeout(550);
+  await page.screenshot({ path: "test-results/vayora-dashboard-desktop.png", fullPage: true });
 
   await page.locator('.side-link[data-page="encyclopedia"]').click();
   await expect(page.locator("#articleGrid .article-card")).toHaveCount(12);
@@ -98,6 +100,7 @@ test("mobile layout has no horizontal overflow", async ({ page }) => {
   await page.goto("/");
   await page.locator("#guestButton").click();
   await expect(page.locator(".mobile-nav")).toBeVisible();
+  await page.waitForTimeout(550);
   await page.screenshot({ path: "test-results/vayora-dashboard-mobile.png", fullPage: true });
   const widths = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
