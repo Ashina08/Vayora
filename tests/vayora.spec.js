@@ -171,3 +171,22 @@ test("video, OCR, speech and all game modes respond", async ({ page }) => {
   await expect(page.locator("#logicFeedback")).toContainText("Doğru!");
   await expect(pageErrors).toEqual([]);
 });
+
+test("provider sign-in, privacy, terms and PWA manifest", async ({ page, request }) => {
+  await page.goto("/");
+  await page.locator("#welcomeProviderLogin").click();
+  await expect(page.locator("#authDialog")).toBeVisible();
+  await page.locator("#providerLogin").click();
+  await expect(page.locator("#page-home")).toBeVisible();
+  await expect(page.locator("#sideStatus")).toContainText("Hesap bağlı");
+
+  const manifestResponse = await request.get("/manifest.webmanifest");
+  expect(manifestResponse.ok()).toBeTruthy();
+  const manifest = await manifestResponse.json();
+  expect(manifest.name).toContain("VAYORA");
+
+  await page.goto("/privacy.html");
+  await expect(page.locator(".legal-card h1")).toContainText("Gizlilik");
+  await page.goto("/terms.html");
+  await expect(page.locator(".legal-card h1")).toContainText("Kullanım");
+});
