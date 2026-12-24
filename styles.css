@@ -78,3 +78,12 @@ body:not(.app-on) .mobile-nav{display:none!important}
   box-shadow:0 0 0 1px #a35aff55 inset,0 0 35px #3199df44,0 0 24px #8a4cff22;
 }
 @media(max-width:760px){.welcome-copy h1{filter:drop-shadow(0 0 18px #809cff66)}}
+
+.mobile-kicker,.mobile-section-title,.mobile-section-subtitle{display:none}
+@media(max-width:760px){
+ .desktop-kicker,.desktop-section-title{display:none!important}
+ .mobile-kicker,.mobile-section-title{display:inline!important}
+ .mobile-section-subtitle{display:block;color:#aebbd9;font-size:14px;margin:5px 0 0}
+ .section-heading{align-items:center}
+ .section-heading .text-link{font-size:12px}
+}
